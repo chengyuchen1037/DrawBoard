@@ -250,11 +250,16 @@ The bundle's `cordis.patch.yml` contains one `drawboard` row. Every setting is o
       config:
         skill: true # register the on-demand `drawboard` skill
         allowHtml: true # allow sandboxed `html` blocks
+        subagents: true # offer the tool and the skill to subagents too (false: main agent only)
         maxSpecBytes: 262144 # maximum UTF-8 JSON size per board
         maxBlocks: 600 # maximum number of blocks per board
 ```
 
 `allowHtml: false` is enforced when the tool is called **and** when existing boards are displayed, so previously created widgets stop executing too. The browser reads that single public setting from a read-only Host route; no secrets are exposed.
+
+`subagents` (default `true`, which changes nothing) decides whether subagents get `draw_board` and the `drawboard` skill. With `subagents: false` neither is in a subagent's tool list or skill catalog, and the main agent is unchanged. That covers the `subagent` and `subagent_fork` tools and the one-shot and long-lived agents that an agent team plugin starts. Turn it off when subagents should not carry the tool in every request (roughly 900 tokens each) or draw boards you only see by opening that subagent's own conversation, because a board a subagent draws is not shown in the main one. DSH marks a subagent in its session header (`origin: "subagent"`, with the main session as `parentSession` and a `delegationDepth` of 1), and only that origin decides. A conversation you fork yourself, even from a subagent's conversation, has no origin and no `parentSession`, so it counts as a main agent and gets the tool and the skill. This is cost and noise control, **not a security boundary**: when DSH cannot tell which agent is asking, the tool and the skill stay available. Only the boolean `true`/`false` or the strings `"true"`/`"false"` are read; any other value leaves the default.
+
+What `subagents: false` does not hide. It acts on subagents that are alive: their skill catalog drops `drawboard` and they cannot load or invoke it. A stored subagent conversation with no live agent behind it is read from the host's own skill layers, so the Web `/` menu of such a conversation may still list `drawboard`. Typing the name does not put the skill text in front of the model once the hidden entry has been installed for that subagent, which happens when its agent starts or resumes; a conversation that is not running has none. A `subagent_fork` copies the parent's finished events, so the skill catalog the parent saw and any skill text it had already loaded stay in the child's history; from then on the child is no longer offered or given the skill, but those old messages cannot be erased. An agent that another plugin starts without writing `origin: "subagent"` into its session header counts as a main agent and keeps the tool and the skill.
 
 ## Security model
 

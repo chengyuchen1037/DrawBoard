@@ -26,6 +26,58 @@ describe('resolveConfig', () => {
     })
   })
 
+  describe('subagents', () => {
+    it('is on in the documented defaults, so upstream behaviour is unchanged', () => {
+      expect(DEFAULT_CONFIG.subagents).toBe(true)
+      for (const input of [undefined, null, {}, { skill: false }, { allowHtml: true }]) {
+        expect(resolveConfig(input).subagents).toBe(true)
+      }
+    })
+
+    it.each([
+      [true, true],
+      [false, false],
+      ['true', true],
+      ['false', false],
+    ])('reads %j as %j', (value, expected) => {
+      expect(resolveConfig({ subagents: value }).subagents).toBe(expected)
+    })
+
+    // each value gets its own row: a bare `[]` would be spread as "no arguments"
+    it.each(
+      ['off', 'no', '0', 'False', 'TRUE', ' false ', '', 0, 1, 2, null, undefined, [], {}].map(
+        (value) => [value],
+      ),
+    )('falls back to the default (on) for the unrecognised value %j', (value) => {
+      expect(resolveConfig({ subagents: value }).subagents).toBe(true)
+    })
+
+    it('is independent of the other settings', () => {
+      expect(
+        resolveConfig({ subagents: false, skill: false, allowHtml: true, maxBlocks: 50 }),
+      ).toEqual({
+        ...DEFAULT_CONFIG,
+        subagents: false,
+        skill: false,
+        allowHtml: true,
+        maxBlocks: 50,
+      })
+      expect(resolveConfig({ subagents: 'off', skill: 'nope' })).toMatchObject({
+        subagents: true,
+        skill: true,
+      })
+    })
+
+    it('is on when reading the value throws', () => {
+      const hostile = {
+        get subagents() {
+          throw new Error('boom')
+        },
+      }
+      expect(resolveConfig(hostile).subagents).toBe(true)
+    })
+  })
+
   it('clamps numeric limits and tolerates numeric strings', () => {
     expect(resolveConfig({ maxSpecBytes: 1, maxBlocks: 999_999 })).toMatchObject({
       maxSpecBytes: 4_096,

@@ -2,8 +2,9 @@
 // nothing for us, so everything the plugin needs is either in this package or on `ctx`.
 import { resolveConfig } from './config.js'
 import { createDrawBoardTool, TOOL_NAME } from './tool.js'
-import { registerSkill } from './skill.js'
+import { hideSkillFromSubagents, registerSkill } from './skill.js'
 import { registerConfigRoute } from './routes.js'
+import { rootAgentOnly } from './agents.js'
 
 /** Loader identity. */
 export const name = 'drawboard'
@@ -38,9 +39,19 @@ export function apply(ctx, rawConfig) {
   const config = resolveConfig(rawConfig)
   const log = makeLogger(ctx)
 
-  ctx.tools.register(createDrawBoardTool(config))
-  log('info', `registered ${TOOL_NAME} (allowHtml=${config.allowHtml})`)
+  // The default registers exactly as it always did. `subagents: false` keeps the tool (and the
+  // skill, below) away from subagents; it is cost and noise control, not a security boundary.
+  const tool = createDrawBoardTool(config)
+  if (config.subagents) ctx.tools.register(tool)
+  else ctx.tools.register(tool, { when: rootAgentOnly })
+  log(
+    'info',
+    `registered ${TOOL_NAME} (allowHtml=${config.allowHtml}, subagents=${config.subagents})`,
+  )
 
-  if (config.skill) registerSkill(ctx, log)
+  if (config.skill) {
+    const registered = registerSkill(ctx, log)
+    if (registered && !config.subagents) hideSkillFromSubagents(ctx, log)
+  }
   registerConfigRoute(ctx, config, log)
 }

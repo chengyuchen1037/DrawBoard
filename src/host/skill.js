@@ -2,6 +2,7 @@
 // tool (and by the user as `/drawboard`). Keeping it out of the tool description keeps
 // every model request small; the model pulls the details only when it needs them.
 import { readFileSync } from 'node:fs'
+import { forEachSubagent } from './agents.js'
 
 export const SKILL_NAME = 'drawboard'
 
@@ -67,12 +68,13 @@ export function loadSkill(url = new URL('../../skill/SKILL.md', import.meta.url)
  * this plugin). The registration is owned by the injected scope, so unloading the plugin removes it.
  * @param {any} ctx   plugin context
  * @param {(level: 'warn'|'info', message: string) => void} log
+ * @returns {boolean} whether the skill is going to be registered (false when SKILL.md is missing)
  */
 export function registerSkill(ctx, log) {
   const skill = loadSkill()
   if (!skill) {
     log('warn', 'skill/SKILL.md is missing or empty; the `drawboard` skill is not registered')
-    return
+    return false
   }
   ctx.inject(['skills'], (scope) => {
     scope.skills.register({
@@ -82,5 +84,53 @@ export function registerSkill(ctx, log) {
       source: 'plugin',
       invocation: { modelInvocable: true, userInvocable: true },
     })
+  })
+  return true
+}
+
+/** What a subagent's catalog holds in place of the skill: hidden, with a body the registry accepts. */
+const HIDDEN_SKILL = Object.freeze({
+  name: SKILL_NAME,
+  description: 'Not available to subagents (the drawboard option `subagents` is false).',
+  content: 'The drawboard skill is not available to subagents.',
+  source: 'plugin',
+  invocation: Object.freeze({ modelInvocable: false, userInvocable: false }),
+})
+
+/**
+ * Hide the `drawboard` skill from subagents. The skill registry is layered: a registration made on
+ * an agent's own context lands in that agent's layer, and a read gives the nearest layer's entry
+ * outright to a duplicate name. So every subagent, present and future, gets a same-name entry in
+ * its own layer that no model or user may invoke; the global registration, and with it what the
+ * main agent sees, stays as it is. The entries are released when the agent is disposed and when
+ * this plugin scope unloads (see `forEachSubagent`).
+ *
+ * The registry is read with `agent.ctx.get('skills')`, not `agent.ctx.skills`: an agent's context is
+ * made under AgentLoop, which injects no `skills`, and a property read only finds services that
+ * the context or one of its ancestors injected, so it throws "cannot get property \"skills\" without
+ * inject" (the default host mounts the skill registry in a row of its own, a sibling). `get()`
+ * needs no injection and returns the registry traced by the context it was called on, so the
+ * registration is filed under that agent's scope. The plugin scope's own `scope.skills` must not
+ * be used here: it would write the global layer, which hides nothing.
+ * @param {any} ctx   plugin context
+ * @param {(level: 'warn'|'info', message: string) => void} log
+ */
+export function hideSkillFromSubagents(ctx, log) {
+  ctx.inject(['agents', 'skills'], (scope) => {
+    forEachSubagent(
+      scope,
+      (agent) => {
+        const skills = agent.ctx.get('skills')
+        if (typeof skills?.register !== 'function') {
+          throw new Error('the skill registry is not available to this agent')
+        }
+        return agent.ctx.effect(
+          () => skills.register({ ...HIDDEN_SKILL }),
+          'drawboard: hide the skill from this subagent',
+        )
+      },
+      log,
+      'could not hide the drawboard skill from a subagent',
+    )
   })
 }

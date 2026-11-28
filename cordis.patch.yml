@@ -7,6 +7,9 @@
         skill: true
         # Allow `html` blocks (model-authored HTML/JS rendered in a sandboxed, network-less frame).
         allowHtml: true
+        # Offer `draw_board` and the `drawboard` skill to subagents too. `false` hides both from them
+        # (the main agent is unchanged): cost and noise control, not a security boundary.
+        subagents: true
         # Reject board specs larger than this many UTF-8 bytes of JSON.
         maxSpecBytes: 262144
         # Reject boards with more than this many blocks in total.

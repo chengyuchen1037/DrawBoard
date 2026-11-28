@@ -5,6 +5,8 @@ import { LIMITS } from '../shared/limits.js'
  * @typedef {object} DrawBoardConfig
  * @property {boolean} skill         Register the model-facing `drawboard` skill.
  * @property {boolean} allowHtml     Accept `html` blocks (sandboxed custom UI).
+ * @property {boolean} subagents     Offer `draw_board` and the skill to subagents too. Default true;
+ *                                   false hides both from them (cost and noise control).
  * @property {number}  maxSpecBytes  Reject boards whose JSON is larger than this many bytes.
  * @property {number}  maxBlocks     Reject boards with more blocks than this.
  */
@@ -13,6 +15,7 @@ import { LIMITS } from '../shared/limits.js'
 export const DEFAULT_CONFIG = Object.freeze({
   skill: true,
   allowHtml: true,
+  subagents: true,
   maxSpecBytes: LIMITS.maxSpecBytes,
   maxBlocks: LIMITS.maxBlocks,
 })
@@ -47,6 +50,7 @@ export function resolveConfig(raw) {
     return {
       skill: flag(input.skill, DEFAULT_CONFIG.skill),
       allowHtml: flag(input.allowHtml, DEFAULT_CONFIG.allowHtml),
+      subagents: flag(input.subagents, DEFAULT_CONFIG.subagents),
       maxSpecBytes: integer(input.maxSpecBytes, BOUNDS.maxSpecBytes, DEFAULT_CONFIG.maxSpecBytes),
       maxBlocks: integer(input.maxBlocks, BOUNDS.maxBlocks, DEFAULT_CONFIG.maxBlocks),
     }

@@ -265,10 +265,15 @@ Tests pass a fake host. The real host object is built in `src/client/chat/host.j
 `index.js` exports `name`, `inject`, `apply(ctx, config)` (plain ESM, **no imports from `@deepseek-ai/*`**):
 
 - registers tool `draw_board` through `ctx.tools.register` with a hand-built definition
-  (`name`, `description`, JSON-schema `parameters`, `output { schema, render }`, `execute`),
+  (`name`, `description`, JSON-schema `parameters`, `output { schema, render }`, `execute`);
+  with `config.subagents === false` the registration carries `{ when }` (see `src/host/agents.js`),
+  which is false for an agent whose session header says `origin: "subagent"`,
 - validates with `normalizeBoard` and returns a compact result (see SPEC §12),
-- registers the `drawboard` skill (`ctx.skills.register`) from `skill/SKILL.md` when `config.skill !== false`,
-- reads `config` defensively (`allowHtml`, `maxSpecBytes`, `maxBlocks`, `skill`).
+- registers the `drawboard` skill (`ctx.skills.register`) from `skill/SKILL.md` when `config.skill !== false`;
+  with `config.subagents === false` every subagent also gets a same-name, non-invocable entry on its
+  own `agent.ctx` (the skill registry gives a name to the nearest layer), released when that agent is
+  disposed and when the plugin scope unloads,
+- reads `config` defensively (`allowHtml`, `subagents`, `maxSpecBytes`, `maxBlocks`, `skill`).
 
 ## 6. Chat integration (`src/client/chat`)
 

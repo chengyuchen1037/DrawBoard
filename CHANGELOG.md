@@ -4,6 +4,13 @@ All notable changes to DrawBoard are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- A `subagents` option (boolean, default `true`, which changes nothing). With `subagents: false` the `draw_board` tool and the `drawboard` skill are hidden from subagents (the `subagent` and `subagent_fork` tools, and the one-shot and long-lived agents an agent team plugin starts) and stay available to the main agent. The tool is registered with a `when` condition that checks the session header's `origin: "subagent"`, and only that: a conversation you fork yourself has no origin and no `parentSession`, so it counts as a main agent and keeps the tool and the skill. The skill gets a same-name, non-invocable entry on each subagent's own context, released when the agent is disposed and when the plugin scope unloads. It is cost and noise control, not a security boundary: where DSH cannot tell, the tool and the skill stay available.
+- What `subagents: false` does not hide: it acts on subagents that are alive. The Web `/` menu of a stored subagent conversation with no live agent behind it may still list `drawboard`. A `subagent_fork` copies the parent's finished events, so the skill catalog text and any skill body the parent had loaded stay in the child's history; the child is no longer offered or given the skill, but the old messages cannot be erased. An agent that another plugin starts without `origin: "subagent"` in its session header counts as a main agent and keeps the tool and the skill.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added
