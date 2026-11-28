@@ -1,0 +1,82 @@
+{
+  "name": "dsh-drawboard",
+  "version": "0.1.0",
+  "description": "Interactive boards, architecture diagrams and animated UI for DeepSeek Harness: a model-callable draw_board tool with a themed, sandboxed in-chat renderer.",
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "agent",
+    "diagram",
+    "architecture",
+    "interactive",
+    "visualization",
+    "generative-ui"
+  ],
+  "license": "MIT",
+  "author": "hairen-org",
+  "homepage": "https://github.com/hairen-org/DrawBoard#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hairen-org/DrawBoard.git"
+  },
+  "bugs": {
+    "url": "https://github.com/hairen-org/DrawBoard/issues"
+  },
+  "type": "module",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./dist/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "dist/client.js",
+    "src/host",
+    "src/shared",
+    "skill",
+    "locale",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:watch": "node scripts/build.mjs --watch",
+    "check:dist": "node scripts/build.mjs --check",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-ui-tool"
+      ]
+    }
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "esbuild": "^0.28.2",
+    "jsdom": "^26.1.0",
+    "prettier": "^3.10.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vitest": "^5.1.2"
+  }
+}

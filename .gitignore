@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+
+# test & build scratch
+coverage/
+.vitest-cache/
+*.tsbuildinfo
+tmp/
+.tmp/
+
+# logs & OS noise
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# editors
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# local env
+.env
+.env.*
