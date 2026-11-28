@@ -207,15 +207,25 @@ export function parseInline(text) {
 const FENCE = /^\s*```\s*([\w+#.-]*)\s*$/
 const HR = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/
 const HEADING = /^\s{0,3}(#{1,3})\s+(.*?)\s*#*\s*$/
+// `HEADING` backtracks cubically on a long run of whitespace (`# a` + thousands of spaces + `x`).
+// Measured on Node 24, the worst line of exactly this many characters costs about 1 ms (400
+// characters: about 6.5 ms, 800: about 44 ms, 2,400: about 1 s). A line longer than this is never a
+// heading and is read as plain paragraph text.
+const MAX_HEADING_LINE = 200
 const BULLET = /^(\s*)[-*+]\s+(.*)$/
 const ORDERED = /^(\s*)\d+[.)]\s+(.*)$/
 const QUOTE = /^\s{0,3}>\s?(.*)$/
+
+/** The match of an ATX heading line, or null (always null for lines over MAX_HEADING_LINE). */
+function matchHeading(line) {
+  return line.length > MAX_HEADING_LINE ? null : HEADING.exec(line)
+}
 
 function startsBlock(line) {
   return (
     FENCE.test(line) ||
     HR.test(line) ||
-    HEADING.test(line) ||
+    matchHeading(line) !== null ||
     BULLET.test(line) ||
     ORDERED.test(line) ||
     QUOTE.test(line)
@@ -252,7 +262,7 @@ function blockNodes(lines, depth, budget) {
       i += 1
       continue
     }
-    const heading = HEADING.exec(line)
+    const heading = matchHeading(line)
     if (heading) {
       add({ type: 'h', level: heading[1].length, children: inlineNodes(heading[2], 0, budget) })
       i += 1
@@ -305,7 +315,8 @@ function blockNodes(lines, depth, budget) {
       lines[i].trim() !== '' &&
       (paragraph.length === 0 || !startsBlock(lines[i]))
     ) {
-      paragraph.push(lines[i].replace(/\s+$/, ''))
+      // trimEnd, not /\s+$/: that pattern is quadratic on a long run of whitespace before text
+      paragraph.push(lines[i].trimEnd())
       i += 1
     }
     add({ type: 'p', children: inlineNodes(paragraph.join('\n'), 0, budget) })

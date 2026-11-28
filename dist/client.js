@@ -1800,6 +1800,18 @@ window.__ModuleLoader__.load({
     };
     var trimZeros = (n, d) => String(Number(n.toFixed(d)));
     var pad2 = (n) => String(n).padStart(2, "0");
+    function replaceText(s, from, to) {
+      if (from === "") return clip(s);
+      let out = "";
+      let at = 0;
+      while (out.length <= LIMITS.interpolatedChars) {
+        const hit = s.indexOf(from, at);
+        if (hit < 0) return clip(out + s.slice(at));
+        out += s.slice(at, hit) + to;
+        at = hit + from.length;
+      }
+      return clip(out);
+    }
     var TABLE = {
       // math
       abs: [1, 1, (x) => Math.abs(toNum(x))],
@@ -1913,11 +1925,7 @@ window.__ModuleLoader__.load({
         2,
         (x, sep) => (Array.isArray(x) ? x.map(toStr) : [toStr(x)]).join(sep === void 0 ? ", " : toStr(sep))
       ],
-      replace: [
-        3,
-        3,
-        (s, from, to) => toStr(from) === "" ? toStr(s) : toStr(s).split(toStr(from)).join(toStr(to))
-      ],
+      replace: [3, 3, (s, from, to) => replaceText(toStr(s), toStr(from), toStr(to))],
       sum: [1, 32, (...a) => flatNumbers(a).reduce((acc, n) => acc + n, 0)],
       avg: [
         1,
@@ -2150,13 +2158,13 @@ window.__ModuleLoader__.load({
         case "cond":
           return truthy(run(ast.c, scope)) ? run(ast.a, scope) : run(ast.b, scope);
         case "call":
-          return TABLE[ast.name][2](...ast.args.map((arg) => run(arg, scope)));
+          return clip(TABLE[ast.name][2](...ast.args.map((arg) => run(arg, scope))));
         default: {
           const a = run(ast.a, scope);
           const b = run(ast.b, scope);
           switch (ast.op) {
             case "+":
-              return typeof a === "string" || typeof b === "string" ? toStr(a) + toStr(b) : toNum(a) + toNum(b);
+              return typeof a === "string" || typeof b === "string" ? clip(toStr(a) + toStr(b)) : toNum(a) + toNum(b);
             case "-":
               return toNum(a) - toNum(b);
             case "*":
@@ -3500,11 +3508,15 @@ window.__ModuleLoader__.load({
     var FENCE = /^\s*```\s*([\w+#.-]*)\s*$/;
     var HR = /^\s*(?:-{3,}|\*{3,}|_{3,})\s*$/;
     var HEADING = /^\s{0,3}(#{1,3})\s+(.*?)\s*#*\s*$/;
+    var MAX_HEADING_LINE = 200;
     var BULLET = /^(\s*)[-*+]\s+(.*)$/;
     var ORDERED = /^(\s*)\d+[.)]\s+(.*)$/;
     var QUOTE = /^\s{0,3}>\s?(.*)$/;
+    function matchHeading(line) {
+      return line.length > MAX_HEADING_LINE ? null : HEADING.exec(line);
+    }
     function startsBlock(line) {
-      return FENCE.test(line) || HR.test(line) || HEADING.test(line) || BULLET.test(line) || ORDERED.test(line) || QUOTE.test(line);
+      return FENCE.test(line) || HR.test(line) || matchHeading(line) !== null || BULLET.test(line) || ORDERED.test(line) || QUOTE.test(line);
     }
     function blockNodes(lines, depth, budget) {
       const blocks = [];
@@ -3536,7 +3548,7 @@ window.__ModuleLoader__.load({
           i += 1;
           continue;
         }
-        const heading = HEADING.exec(line);
+        const heading = matchHeading(line);
         if (heading) {
           add({ type: "h", level: heading[1].length, children: inlineNodes(heading[2], 0, budget) });
           i += 1;
@@ -3581,7 +3593,7 @@ window.__ModuleLoader__.load({
         }
         const paragraph = [];
         while (i < lines.length && lines[i].trim() !== "" && (paragraph.length === 0 || !startsBlock(lines[i]))) {
-          paragraph.push(lines[i].replace(/\s+$/, ""));
+          paragraph.push(lines[i].trimEnd());
           i += 1;
         }
         add({ type: "p", children: inlineNodes(paragraph.join("\n"), 0, budget) });

@@ -432,6 +432,7 @@ Which props are reactive: every `expr`-typed text field, plus the dynamic-typed 
 A deliberately small Markdown subset rendered as React elements (never `innerHTML`):
 
 - Blocks: paragraphs (blank-line separated; a single newline is a line break), `#`/`##`/`###` headings, `-`/`*` and `1.` lists, `> ` quotes, fenced ``` code, `---` rule.
+- A heading line longer than 200 characters (JavaScript `line.length`, so the `#` and any whitespace count) is read as an ordinary paragraph line: the pattern that matches a heading backtracks cubically on a long run of whitespace, so it is not run on longer lines.
 - Inline: `**bold**`, `*italic*` / `_italic_`, `` `code` ``, `~~strike~~`, `[text](https://…)` (http/https/mailto only; opens in a new tab with `rel="noopener noreferrer"`), plus raw emoji.
 - Everything else is literal text. HTML tags are shown as text.
 

@@ -83,6 +83,24 @@ const digits = (value, fallback) => {
 const trimZeros = (n, d) => String(Number(n.toFixed(d)))
 const pad2 = (n) => String(n).padStart(2, '0')
 
+/**
+ * `s` with every `from` replaced by `to`. The result is built piece by piece and cut off at the
+ * string limit (truncated, like every other over-long result), so an amplifying replace of a long
+ * `s` or `to` never allocates much more than that limit.
+ */
+function replaceText(s, from, to) {
+  if (from === '') return clip(s)
+  let out = ''
+  let at = 0
+  while (out.length <= LIMITS.interpolatedChars) {
+    const hit = s.indexOf(from, at)
+    if (hit < 0) return clip(out + s.slice(at))
+    out += s.slice(at, hit) + to
+    at = hit + from.length
+  }
+  return clip(out)
+}
+
 /** Function whitelist: name → [min args, max args, implementation]. */
 const TABLE = {
   // math
@@ -199,11 +217,7 @@ const TABLE = {
     (x, sep) =>
       (Array.isArray(x) ? x.map(toStr) : [toStr(x)]).join(sep === undefined ? ', ' : toStr(sep)),
   ],
-  replace: [
-    3,
-    3,
-    (s, from, to) => (toStr(from) === '' ? toStr(s) : toStr(s).split(toStr(from)).join(toStr(to))),
-  ],
+  replace: [3, 3, (s, from, to) => replaceText(toStr(s), toStr(from), toStr(to))],
   sum: [1, 32, (...a) => flatNumbers(a).reduce((acc, n) => acc + n, 0)],
   avg: [
     1,
@@ -461,14 +475,15 @@ function run(ast, scope) {
     case 'cond':
       return truthy(run(ast.c, scope)) ? run(ast.a, scope) : run(ast.b, scope)
     case 'call':
-      return TABLE[ast.name][2](...ast.args.map((arg) => run(arg, scope)))
+      // every string a function returns is clipped, so no intermediate result can grow unbounded
+      return clip(TABLE[ast.name][2](...ast.args.map((arg) => run(arg, scope))))
     default: {
       const a = run(ast.a, scope)
       const b = run(ast.b, scope)
       switch (ast.op) {
         case '+':
           return typeof a === 'string' || typeof b === 'string'
-            ? toStr(a) + toStr(b)
+            ? clip(toStr(a) + toStr(b))
             : toNum(a) + toNum(b)
         case '-':
           return toNum(a) - toNum(b)
@@ -540,6 +555,10 @@ export function compile(source) {
   return result
 }
 
+/**
+ * Cut a string to the interpolation limit. Applied to the final result and to every intermediate
+ * one (function results and `+`).
+ */
 function clip(value) {
   return typeof value === 'string' && value.length > LIMITS.interpolatedChars
     ? value.slice(0, LIMITS.interpolatedChars)

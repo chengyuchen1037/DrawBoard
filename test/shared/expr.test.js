@@ -357,3 +357,99 @@ describe('limits and hostile input', () => {
     expect(compile('1 + 1')).toBe(compile('1 + 1'))
   })
 })
+
+describe('string results are clipped', () => {
+  // Every string a function or `+` produces is cut to the existing 10,000-character limit, so a
+  // chain of calls cannot grow an intermediate result without bound (an amplifying `replace`
+  // used to build a 0.4 GB string out of a 2,000 character variable). Over-long results are
+  // truncated, like every other over-long result, not dropped.
+  const LIMIT = 10_000
+  const MB = 1024 * 1024
+
+  it('keeps an amplifying replace chain fast, within the limit and without a memory spike', () => {
+    const x = 'a'.repeat(2000)
+    const template = `{{ replace(replace(x,'a',x),'a','${'b'.repeat(100)}') }}`
+    expect(template.length).toBeLessThan(400)
+    expect(checkTemplate(template).errors).toEqual([])
+    const before = process.memoryUsage().heapUsed
+    const started = performance.now()
+    const out = interpolate(template, { x })
+    const elapsed = performance.now() - started
+    const grown = process.memoryUsage().heapUsed - before
+    expect(typeof out).toBe('string')
+    expect(out.length).toBeLessThanOrEqual(LIMIT)
+    expect(out).toBe('b'.repeat(LIMIT))
+    expect(elapsed).toBeLessThan(100)
+    expect(grown).toBeLessThan(50 * MB)
+  })
+
+  it('clips the intermediate result of replace, not just the final one', () => {
+    const x = 'a'.repeat(2000)
+    expect(ev("len(replace(x, 'a', x))", { x })).toBe(LIMIT)
+    expect(ev("len(replace(replace(x, 'a', x), 'a', 'bb'))", { x })).toBe(LIMIT)
+  })
+
+  it('truncates an over-long replace result to the limit instead of dropping it', () => {
+    const s = 'a-'.repeat(3000)
+    const full = s.split('-').join('+++++')
+    expect(full.length).toBeGreaterThan(LIMIT)
+    expect(FUNCTIONS.replace(s, '-', '+++++')).toBe(full.slice(0, LIMIT))
+    expect(ev("replace(s, '-', '+++++')", { s })).toBe(full.slice(0, LIMIT))
+    expect(ev("replace(s, '-', '+++++')", { s })).not.toBeUndefined()
+  })
+
+  it('keeps replace identical to split/join below the limit', () => {
+    expect(FUNCTIONS.replace('a-b-c', '-', '+')).toBe('a+b+c')
+    expect(FUNCTIONS.replace('aaa', 'aa', 'X')).toBe('Xa')
+    expect(FUNCTIONS.replace('abc', 'c', '')).toBe('ab')
+    expect(FUNCTIONS.replace('abc', 'x', 'y')).toBe('abc')
+    expect(FUNCTIONS.replace('abc', '', 'y')).toBe('abc')
+    expect(FUNCTIONS.replace('Abc', 'a', 'y')).toBe('Abc')
+    expect(FUNCTIONS.replace(12345, 3, 'x')).toBe('12x45')
+    expect(FUNCTIONS.replace(null, 'a', 'b')).toBe('')
+    expect(FUNCTIONS.replace('abc', null, 'x')).toBe('abc')
+    let seed = 7
+    const rand = () => {
+      seed = (seed * 1664525 + 1013904223) % 4294967296
+      return seed / 4294967296
+    }
+    const pick = (alphabet, max) =>
+      Array.from(
+        { length: Math.floor(rand() * max) },
+        () => alphabet[Math.floor(rand() * alphabet.length)],
+      ).join('')
+    for (let i = 0; i < 2000; i += 1) {
+      const s = pick('ab- ', 30)
+      const from = pick('ab-', 3)
+      const to = pick('ab-xyz ', 6)
+      const expected = from === '' ? s : s.split(from).join(to)
+      expect(FUNCTIONS.replace(s, from, to), JSON.stringify({ s, from, to })).toBe(expected)
+    }
+  })
+
+  it.each(['upper', 'lower', 'trim', 'str'])('%s() clips an over-long result', (name) => {
+    const big = 'x'.repeat(50_000)
+    expect(ev(`len(${name}(big))`, { big })).toBe(LIMIT)
+  })
+
+  it('clips a join and a case change that grow the text', () => {
+    expect(ev('len(join(xs, sep))', { xs: ['a', 'b', 'c'], sep: 'x'.repeat(6000) })).toBe(LIMIT)
+    expect(ev('len(upper(s))', { s: 'ß'.repeat(6000) })).toBe(LIMIT) // 'ß' upper-cases to 'SS'
+  })
+
+  it('clips each `+` concatenation', () => {
+    const scope = { a: 'x'.repeat(8000), b: 'y'.repeat(8000) }
+    expect(ev('len(a + b)', scope)).toBe(LIMIT)
+    expect(ev('len(((a + a) + (a + a)) + ((a + a) + (a + a)))', scope)).toBe(LIMIT)
+    expect(ev('a + b', scope)).toBe(`${scope.a}${scope.b}`.slice(0, LIMIT))
+  })
+
+  it('leaves short results, numbers and non-string `+` alone', () => {
+    expect(ev("'ab' + 'cd'")).toBe('abcd')
+    expect(ev("'n=' + 3")).toBe('n=3')
+    expect(ev('1 + 2')).toBe(3)
+    expect(ev("upper('abc') + lower('DEF')")).toBe('ABCdef')
+    expect(ev("join(xs, '-')", { xs: ['1', '2'] })).toBe('1-2')
+    expect(ev('len(a)', { a: 'x'.repeat(LIMIT) })).toBe(LIMIT)
+  })
+})

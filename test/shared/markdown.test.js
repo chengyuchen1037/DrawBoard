@@ -158,6 +158,92 @@ describe('plainText', () => {
   })
 })
 
+describe('heading detection on long lines', () => {
+  // `# a` + N spaces + `x` used to take cubic time in the heading pattern (about 17 s for 8000
+  // spaces), and a board can carry such a line in any `text`. Lines over 200 characters are
+  // never headings, so they are read as plain paragraph text (the pattern costs about 1 ms on the
+  // worst 200-character line, about 6.5 ms on a 400-character one; Node 24).
+  const longLine = (spaces) => `# a${' '.repeat(spaces)}x`
+
+  /** Fastest of up to three runs (stops early on a run that is hopelessly slow). */
+  function fastest(fn, budget = 50) {
+    let best = Infinity
+    for (let run = 0; run < 3 && best >= budget; run += 1) {
+      const started = performance.now()
+      fn()
+      best = Math.min(best, performance.now() - started)
+      if (best > budget * 20) break
+    }
+    return best
+  }
+
+  it.each([800, 1600, 2400, 8000])(
+    'reads `# a` + %i spaces + `x` as a paragraph, within 50 ms',
+    (spaces) => {
+      let blocks
+      const elapsed = fastest(() => {
+        blocks = parseBlocks(longLine(spaces))
+      })
+      expect(blocks).toHaveLength(1)
+      expect(blocks[0].type).toBe('p')
+      expect(elapsed).toBeLessThan(50)
+    },
+  )
+
+  it('does not run the heading pattern on a later line of a paragraph either', () => {
+    let blocks
+    let plain
+    const elapsed = fastest(() => {
+      blocks = parseBlocks(`intro\n${longLine(2400)}`)
+      plain = plainText(longLine(2400))
+    })
+    expect(blocks.map((b) => b.type)).toEqual(['p'])
+    expect(plain.startsWith('# a')).toBe(true)
+    expect(elapsed).toBeLessThan(50)
+  })
+
+  it('does not run the heading pattern on a list continuation line either', () => {
+    let blocks
+    const elapsed = fastest(() => {
+      blocks = parseBlocks(`- item\n  ${longLine(2400)}`)
+    })
+    expect(blocks.map((b) => b.type)).toEqual(['ul'])
+    expect(blocks[0].items).toHaveLength(1)
+    expect(elapsed).toBeLessThan(50)
+  })
+
+  it('keeps ordinary headings, including generous whitespace within 200 characters', () => {
+    const [h1] = parseBlocks(`#${' '.repeat(80)}Title${' '.repeat(80)}##`)
+    expect(h1).toMatchObject({ type: 'h', level: 1, children: [text('Title')] })
+    const [h2] = parseBlocks(`   ## ${'word '.repeat(30)}`)
+    expect(h2.type).toBe('h')
+    expect(h2.level).toBe(2)
+    expect(parseBlocks('intro\n# Title').map((b) => b.type)).toEqual(['p', 'h'])
+  })
+
+  it('treats a line of exactly 200 characters as a heading and 201 as a paragraph', () => {
+    const at = `# ${'x'.repeat(198)}`
+    const over = `# ${'x'.repeat(199)}`
+    expect(at).toHaveLength(200)
+    expect(over).toHaveLength(201)
+    expect(parseBlocks(at)).toEqual([{ type: 'h', level: 1, children: [text('x'.repeat(198))] }])
+    expect(parseBlocks(over)).toEqual([{ type: 'p', children: [text(over)] }])
+  })
+
+  it('reads a heading-like line of 300 characters as a paragraph (it was a heading before the cap)', () => {
+    const between = `# ${'x'.repeat(298)}`
+    expect(between).toHaveLength(300)
+    expect(parseBlocks(between)).toEqual([{ type: 'p', children: [text(between)] }])
+  })
+
+  it('reads an over-long heading-like line as ordinary text and keeps the blocks around it', () => {
+    const long = `## ${'word '.repeat(100)}`
+    const blocks = parseBlocks(`# Top\n\n${long}\n\n### End`)
+    expect(blocks.map((b) => b.type)).toEqual(['h', 'p', 'h'])
+    expect(plainText(long).startsWith('## word')).toBe(true)
+  })
+})
+
 describe('limits and hostile input', () => {
   it('clips giant input and bounds node counts', () => {
     const huge = '**x** '.repeat(50_000)
