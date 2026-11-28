@@ -39,7 +39,7 @@ DrawBoard keeps the interaction in the conversation:
 
 - **For the model:** one declarative tool, forgiving validation, and an on-demand `drawboard` skill with recipes.
 - **For the user:** clickable details, tabs, forms, charts, animated flows and buttons that continue the conversation.
-- **For the operator:** no runtime dependencies, no network access from custom widgets, and an explicit security boundary.
+- **For the operator:** no runtime dependencies, custom `html` widgets switched off by default, and an explicit security boundary.
 
 ## Features
 
@@ -64,7 +64,7 @@ DrawBoard keeps the interaction in the conversation:
 
 ### Customize when necessary
 
-A sandboxed **`html`** block supports custom canvas animations, simulations and small widgets. It is an escape hatch, not the default: declarative blocks are themed, accessible and safe by construction.
+A sandboxed **`html`** block supports custom canvas animations, simulations and small widgets. It is an escape hatch, not the default, and it is **off unless the operator sets `allowHtml: true`**: declarative blocks are themed, accessible and safe by construction.
 
 ## Installation
 
@@ -237,7 +237,7 @@ A lone expression preserves its type; mixed text becomes a string. The engine su
 }
 ```
 
-Inside the frame, `drawboard` provides `send(text)`, `draft(text)`, `resize(px)`, `theme` and `onTheme(fn)`. The page inherits `--db-bg`, `--db-fg`, `--db-accent` and other theme variables. See the **[security model](#security-model)** before enabling this block for untrusted models.
+Inside the frame, `drawboard` provides `send(text)`, `draft(text)`, `resize(px)`, `theme` and `onTheme(fn)`. The page inherits `--db-bg`, `--db-fg`, `--db-accent` and other theme variables. `html` blocks are **disabled by default**: the tool rejects them until the operator sets `allowHtml: true`. Read the **[security model](#security-model)** first and enable them only for input you trust.
 
 ## Configuration
 
@@ -249,27 +249,31 @@ The bundle's `cordis.patch.yml` contains one `drawboard` row. Every setting is o
       name: 'dsh-drawboard'
       config:
         skill: true # register the on-demand `drawboard` skill
-        allowHtml: true # allow sandboxed `html` blocks
+        allowHtml: false # `html` blocks are off by default; read SECURITY.md before enabling
         maxSpecBytes: 262144 # maximum UTF-8 JSON size per board
         maxBlocks: 600 # maximum number of blocks per board
 ```
 
-`allowHtml: false` is enforced when the tool is called **and** when existing boards are displayed, so previously created widgets stop executing too. The browser reads that single public setting from a read-only Host route; no secrets are exposed.
+`html` blocks are **off by default**. While `allowHtml` is `false` the tool rejects them when it is called **and** the browser does not run ones already stored in a conversation, so previously created widgets stop executing too. Only the boolean `true` or the string `"true"` turns them on: a missing value or anything else (`off`, `no`, `0`, a typo) leaves them off. The browser reads that single public setting from a read-only Host route and treats a slow, failed or unusable answer as `false`; no secrets are exposed.
+
+Set `allowHtml: true` only when you trust everything the model reads (see the **[security model](#security-model)** for why).
 
 ## Security model
 
 DrawBoard treats model-authored UI as untrusted input.
 
-| Surface            | Protection                                                                                                                  |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------- |
-| Declarative boards | JSON only; validated and size-limited; rendered as React elements, never injected HTML                                      |
-| Expressions        | Hand-written parser/interpreter; no `eval`, `Function`, property access or prototype traversal                              |
-| Rich text          | Small Markdown AST; only absolute HTTP(S)/mailto links; raw HTML remains text                                               |
-| Custom HTML        | `<iframe sandbox="allow-scripts">` with an opaque origin and a CSP denying network, forms, subframes and external resources |
-| Widget → agent     | Strict source/message validation, rate limits, and a host-rendered Send confirmation; nothing is auto-submitted             |
-| Widget links       | Confirmed by the user and opened with `noopener,noreferrer`; unsafe schemes are rejected                                    |
-| Navigation         | A widget that navigates or reloads its frame is stopped and replaced by a notice                                            |
-| Theme data         | Only sanitized colour/font values cross into the frame                                                                      |
+| Surface            | Protection                                                                                                        |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| Declarative boards | JSON only; validated and size-limited; rendered as React elements, never injected HTML                            |
+| Expressions        | Hand-written parser/interpreter; no `eval`, `Function`, property access or prototype traversal                    |
+| Rich text          | Small Markdown AST; only absolute HTTP(S)/mailto links; raw HTML remains text                                     |
+| Custom HTML        | Off by default; sandboxed opaque-origin iframe with a CSP, but **not** network-isolated (see below)               |
+| Widget → agent     | Strict source/message validation, rate limits, and a host-rendered Send confirmation; nothing is auto-submitted   |
+| Widget links       | Confirmed by the user and opened with `noopener,noreferrer`; unsafe schemes are rejected                          |
+| Navigation         | A widget that navigates or reloads its frame is stopped and replaced by a notice, after the first request is sent |
+| Theme data         | Only sanitized colour/font values cross into the frame                                                            |
+
+**Why `html` is off by default.** The frame's CSP stops `fetch`, images, CSS `url()`/`@import`, forms and subframes. A CSP has no way to restrict navigation, so a script inside the frame can still navigate itself to a URL that carries data, open a WebRTC connection or trigger `dns-prefetch`, all without a click; the check that stops a navigating widget runs only after that first request has gone out. A widget's `drawboard.draft(text)` also fills the composer without a confirmation (the user still has to press Send); `send` and `open` always ask. With `html` enabled, a prompt-injected model therefore has an outbound channel that needs no approval and that Host tool policies such as `denyEffects: ['web']` do not cover. Turn it on only for input you trust.
 
 Declarative action buttons intentionally send their configured text when the **user** clicks them; the tooltip shows what will be sent. As with any agent UI, review model-authored text before approving an action.
 
@@ -287,8 +291,8 @@ Report vulnerabilities privately through GitHub's private vulnerability reportin
 | [Flowchart](examples/flowchart.json)                         | Automatic diagram layout and selectable nodes                |
 | [Form wizard](examples/form-wizard.json)                     | Inputs, live summaries, validation and composer drafts       |
 | [Incident postmortem](examples/incident-postmortem.json)     | Timeline, impact metrics and follow-up actions               |
-| [Block gallery](examples/kitchen-sink.json)                  | Every block family in one board                              |
-| [Canvas widget](examples/html-canvas.json)                   | Sandboxed custom animation with theme integration            |
+| [Block gallery](examples/kitchen-sink.json)                  | Every block family in one board (needs `allowHtml: true`)    |
+| [Canvas widget](examples/html-canvas.json)                   | Custom canvas animation (needs `allowHtml: true`)            |
 
 <details>
 <summary>More real renders</summary>
@@ -389,7 +393,7 @@ That is expected to be repairable: the error lists paths such as `tabs[1].blocks
 <details>
 <summary><strong>Custom HTML is disabled or cannot fetch something</strong></summary>
 
-An operator can disable `html` blocks with `allowHtml: false`. Even when enabled, frames have no network access, cookies, local storage, parent DOM, external fonts or external scripts. Inline the required code and assets, or use declarative blocks.
+`html` blocks are disabled by default: the tool answers "html blocks are disabled in this configuration (allowHtml is false)". An operator who trusts the input can enable them with `allowHtml: true` (see the **[security model](#security-model)**); the Block gallery and Canvas widget examples need it. When enabled, frames have no cookies, local storage, parent DOM, external fonts or external scripts, and the CSP blocks `fetch`, images, CSS links, forms and subframes, but they are **not** network-isolated: script navigation, WebRTC and `dns-prefetch` still get through. Inline the required code and assets, or use declarative blocks.
 
 </details>
 

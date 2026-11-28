@@ -311,20 +311,21 @@ Auto-laid-out node–link graph (flowcharts, pipelines, state machines, service 
 
 ### `html`
 
-Model-authored markup in a **sandboxed, network-less frame** — the escape hatch for custom
-animation, simulations or canvases the declarative blocks cannot express.
+Model-authored markup in a **sandboxed frame** — the escape hatch for custom
+animation, simulations or canvases the declarative blocks cannot express. The frame is **not
+network-isolated** (see the CSP below), so the block is off by default.
 `{ type:"html", html (≤ 60000), title?, height?: integer 60–800, autoHeight?: boolean }`
 Defaults: `height:240`, `autoHeight:true` (grows to the content, capped at 800).
-Rejected when the plugin is configured with `allowHtml:false`.
+Off by default: rejected unless the plugin is configured with `allowHtml: true`.
 
 Execution environment (enforced by the renderer, documented for authors):
 
 - `<iframe sandbox="allow-scripts">` (opaque origin: no cookies, storage, parent DOM).
-- CSP: `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'`. **No network, no external scripts/styles/fonts/images.**
+- CSP: `default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:; media-src data: blob:; connect-src 'none'; form-action 'none'; base-uri 'none'`. The CSP blocks `fetch`/XHR, external scripts, styles, fonts, images and media, forms and subframes. **It does not make the frame network-less:** a CSP cannot restrict navigation, so a script in the frame can still navigate itself to a URL that carries data, open a WebRTC connection or trigger `dns-prefetch`, none of which needs a click. That is why `html` is off unless the operator sets `allowHtml: true`, and should only be enabled for trusted input.
 - CSS variables mirror the host theme: `--db-bg`, `--db-bg2`, `--db-fg`, `--db-fg2`, `--db-line`, `--db-accent`, `--db-ok`, `--db-warn`, `--db-err`, `--db-font`, `--db-mono`, plus `color-scheme`. A tiny base stylesheet styles bare elements (`body`, `h1–h4`, `p`, `button`, `input`, `table`, `code`) to match; authors may override anything.
 - Global `drawboard` object:
-  - `drawboard.send(text)` — ask to send `text` as the user's next message. **The host shows an inline confirmation (Send / Edit / Dismiss)**; widgets can never auto-submit (unless the operator enables `htmlAutoSend`). Rate-limited.
-  - `drawboard.draft(text)` — put `text` in the composer.
+  - `drawboard.send(text)` — ask to send `text` as the user's next message. **The host shows an inline confirmation (Send / Edit / Dismiss)**; widgets can never auto-submit. Rate-limited.
+  - `drawboard.draft(text)` — put `text` in the composer **without a confirmation** (the user still has to press Send).
   - `drawboard.theme` — `{ scheme: "light"|"dark", vars: {...} }`; `drawboard.onTheme(fn)` fires on changes.
   - `drawboard.resize(px)` — force a height (normally automatic).
 - Host ⇄ frame protocol: `postMessage` with `{ drawboard: 1, type, … }` messages, validated by `event.source === iframe.contentWindow`. See `docs/ARCHITECTURE.md`.

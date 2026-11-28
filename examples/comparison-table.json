@@ -27,7 +27,7 @@
         {
           "cells": ["Sandboxed HTML", "3×", "frame startup", "custom simulations"],
           "tone": "amber",
-          "detail": "Full control inside a network-less iframe; use sparingly."
+          "detail": "Full control inside a sandboxed iframe; off by default, use sparingly."
         },
         {
           "cells": ["Static image", "2×", "render once", "pixel-perfect illustration"],

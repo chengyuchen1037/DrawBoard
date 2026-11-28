@@ -5,8 +5,8 @@
       config:
         # Register the model-facing `drawboard` skill (full spec + recipes, loaded on demand).
         skill: true
-        # Allow `html` blocks (model-authored HTML/JS rendered in a sandboxed, network-less frame).
-        allowHtml: true
+        # `html` blocks are off by default; see SECURITY.md for why.
+        allowHtml: false
         # Reject board specs larger than this many UTF-8 bytes of JSON.
         maxSpecBytes: 262144
         # Reject boards with more than this many blocks in total.

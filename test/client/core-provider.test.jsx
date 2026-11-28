@@ -420,12 +420,32 @@ describe('motion, scheme, flags', () => {
     expect(detectScheme(document.body)).toBe('light')
   })
 
-  it('exposes allowHtml and variant', () => {
-    expect(renderProvider(TWO_TABS).rt.allowHtml).toBe(true)
+  it('exposes allowHtml (true only when the host says so) and variant', () => {
+    expect(renderProvider(TWO_TABS, { host: fakeHost({ allowHtml: true }) }).rt.allowHtml).toBe(
+      true,
+    )
     expect(renderProvider(TWO_TABS, { host: fakeHost({ allowHtml: false }) }).rt.allowHtml).toBe(
       false,
     )
     expect(renderProvider(TWO_TABS).rt.variant).toBe('live')
+  })
+
+  it('keeps html off when the host does not give allowHtml (fail closed)', () => {
+    // a host without the field, a missing host, and values that are not the boolean true
+    expect(renderProvider(TWO_TABS).rt.allowHtml).toBe(false)
+    expect(renderProvider(TWO_TABS, { host: null }).rt.allowHtml).toBe(false)
+    for (const allowHtml of [undefined, null, 'true', 1, {}]) {
+      const { rt } = renderProvider(TWO_TABS, { host: fakeHost({ allowHtml }) })
+      expect(rt.allowHtml, String(allowHtml)).toBe(false)
+    }
+    // it follows the host when the setting arrives later
+    const view = renderProvider(TWO_TABS, { host: fakeHost({ allowHtml: false }) })
+    expect(view.rt.allowHtml).toBe(false)
+    view.rerenderWith(view.board, fakeHost({ allowHtml: true }))
+    expect(view.rt.allowHtml).toBe(true)
+  })
+
+  it('has no other surprises in variant', () => {
     expect(renderProvider(TWO_TABS, { variant: 'pinned' }).rt.variant).toBe('pinned')
     expect(renderProvider(TWO_TABS, { variant: 'weird' }).rt.variant).toBe('live')
   })

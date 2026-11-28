@@ -179,9 +179,9 @@ describe('input handling', () => {
       const raw = readJson('valid', file)
       const frozen = deepFreeze(structuredClone(raw))
       let a
-      expect(() => (a = norm(frozen))).not.toThrow()
+      expect(() => (a = norm(frozen, { allowHtml: true }))).not.toThrow()
       expect(a.board, file).not.toBeNull()
-      expect(JSON.stringify(a.board)).toBe(JSON.stringify(norm(raw).board))
+      expect(JSON.stringify(a.board)).toBe(JSON.stringify(norm(raw, { allowHtml: true }).board))
       expect(JSON.stringify(frozen)).toBe(JSON.stringify(raw))
     }
   })
@@ -1433,30 +1433,50 @@ describe('diagram', () => {
 })
 
 describe('html', () => {
+  // html blocks are off unless allowHtml is exactly true, so these tests opt in
+  const allowed = (block) => norm({ blocks: [block] }, { allowHtml: true })
+  const allowedBlock = (block) => allowed(block).board?.tabs[0].blocks[0]
+
   it('applies defaults and keeps the markup verbatim', () => {
-    const h = blk({ type: 'html', html: '  <div>{{ literal }}</div>\n<script>1</script> ' })
+    const h = allowedBlock({
+      type: 'html',
+      html: '  <div>{{ literal }}</div>\n<script>1</script> ',
+    })
     expect(h).toMatchObject({
       html: '<div>{{ literal }}</div>\n<script>1</script>',
       height: 240,
       autoHeight: true,
     })
     expect(
-      blk({ type: 'html', html: 'x', height: 5000, autoHeight: false, title: 'T' }),
+      allowedBlock({ type: 'html', html: 'x', height: 5000, autoHeight: false, title: 'T' }),
     ).toMatchObject({ height: 800, autoHeight: false, title: 'T' })
-    expect(one({ type: 'html', html: '{{ 1 + }}' }).issues).toEqual([])
+    expect(allowed({ type: 'html', html: '{{ 1 + }}' }).issues).toEqual([])
   })
 
-  it('is rejected when allowHtml is false, accepted otherwise', () => {
-    const r = one({ type: 'html', html: '<b/>' }, {})
-    expect(r.board).not.toBeNull()
-    const off = normalizeBoard({ blocks: [{ type: 'html', html: '<b/>' }] }, { allowHtml: false })
-    expect(off.board).toBeNull()
-    expect(has(off, 'error', 'blocks[0]', 'html blocks are disabled')).toBe(true)
-    expect(
-      normalizeBoard({ blocks: [{ type: 'html', html: '<b/>' }] }, { allowHtml: true }).board,
-    ).not.toBeNull()
-    const huge = one({ type: 'html', html: 'x'.repeat(LIMITS.html + 5) })
-    expect(huge.board.tabs[0].blocks[0].html).toHaveLength(LIMITS.html)
+  it('is rejected unless allowHtml is exactly true (fail closed)', () => {
+    const spec = { blocks: [{ type: 'html', html: '<b/>' }] }
+    // no second argument, and every option value other than the boolean true
+    expect(normalizeBoard(spec).board).toBeNull()
+    for (const options of [
+      undefined,
+      null,
+      {},
+      { maxBlocks: 10 },
+      { allowHtml: undefined },
+      { allowHtml: false },
+      { allowHtml: 'true' },
+      { allowHtml: 1 },
+    ]) {
+      const off = normalizeBoard(spec, options)
+      expect(off.board, JSON.stringify(options)).toBeNull()
+      expect(has(off, 'error', 'blocks[0]', 'html blocks are disabled')).toBe(true)
+    }
+    expect(normalizeBoard(spec, { allowHtml: true }).board).not.toBeNull()
+  })
+
+  it('clips huge markup', () => {
+    const huge = allowedBlock({ type: 'html', html: 'x'.repeat(LIMITS.html + 5) })
+    expect(huge.html).toHaveLength(LIMITS.html)
   })
 })
 

@@ -4,15 +4,19 @@ import { LIMITS } from '../shared/limits.js'
 /**
  * @typedef {object} DrawBoardConfig
  * @property {boolean} skill         Register the model-facing `drawboard` skill.
- * @property {boolean} allowHtml     Accept `html` blocks (sandboxed custom UI).
+ * @property {boolean} allowHtml     Accept `html` blocks (sandboxed custom UI). Default false.
  * @property {number}  maxSpecBytes  Reject boards whose JSON is larger than this many bytes.
  * @property {number}  maxBlocks     Reject boards with more blocks than this.
  */
 
-/** Defaults; also the documented configuration surface. */
+/**
+ * Defaults; also the documented configuration surface. `html` blocks are off by default
+ * (see SECURITY.md): `flag()` falls back to this value for anything it does not recognise,
+ * so a mistyped or unparsed `allowHtml` leaves them off.
+ */
 export const DEFAULT_CONFIG = Object.freeze({
   skill: true,
-  allowHtml: true,
+  allowHtml: false,
   maxSpecBytes: LIMITS.maxSpecBytes,
   maxBlocks: LIMITS.maxBlocks,
 })

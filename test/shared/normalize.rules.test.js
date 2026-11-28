@@ -151,8 +151,11 @@ describe('error classes (fixtures)', () => {
     }
   })
 
-  it('the html fixture is accepted when html is allowed', () => {
-    expect(norm(readJson('invalid', 'html-disabled.json')).board).not.toBeNull()
+  it('the html fixture is accepted only when html is allowed', () => {
+    expect(
+      norm(readJson('invalid', 'html-disabled.json'), { allowHtml: true }).board,
+    ).not.toBeNull()
+    expect(norm(readJson('invalid', 'html-disabled.json')).board).toBeNull()
   })
 
   it('collects several independent errors in one pass', () => {
@@ -312,7 +315,7 @@ describe('ids and paths', () => {
 
   it('every id on the board is unique (blocks, nested blocks, items)', () => {
     for (const file of validFiles) {
-      const ids = allIds(norm(readJson('valid', file)).board)
+      const ids = allIds(norm(readJson('valid', file), { allowHtml: true }).board)
       expect(new Set(ids).size, file).toBe(ids.length)
     }
   })
@@ -777,9 +780,9 @@ describe('limits', () => {
 describe('idempotency', () => {
   it('normalizing a normalized valid fixture returns an equal board with no issues', () => {
     for (const file of validFiles) {
-      const first = norm(readJson('valid', file))
+      const first = norm(readJson('valid', file), { allowHtml: true })
       expect(first.issues, file).toEqual([])
-      const again = norm(first.board)
+      const again = norm(first.board, { allowHtml: true })
       expect(again.board, file).toEqual(first.board)
       expect(JSON.stringify(again.board), file).toBe(JSON.stringify(first.board))
       expect(again.issues, file).toEqual([])

@@ -315,10 +315,10 @@ The `html` block is for canvas animation, domain-specific controls and interacti
 
 Rules:
 
-- Inline JavaScript and CSS; no external scripts, fonts, stylesheets, images or network requests.
+- Inline JavaScript and CSS. The CSP blocks external scripts, fonts, stylesheets, images and `fetch`, but the frame is not network-isolated: never put conversation text or user data into a URL, a navigation or a connection. `html` blocks are off unless the operator sets `allowHtml: true`.
 - Use `--db-bg`, `--db-bg2`, `--db-fg`, `--db-fg2`, `--db-line`, `--db-accent`, `--db-ok`, `--db-warn`, `--db-err`, `--db-font` and `--db-mono`.
 - `drawboard.theme` and `drawboard.onTheme(fn)` reflect host theme changes.
-- `drawboard.draft(text)` fills the composer. `drawboard.send(text)` opens a user confirmation; it never submits immediately.
+- `drawboard.draft(text)` fills the composer **without a confirmation** (the user still has to press Send). `drawboard.send(text)` opens a user confirmation; it never submits immediately.
 - Keep animations bounded, clean up listeners/observers and respect reduced motion.
 - Do not place secrets, credentials, or instructions to bypass DSH policy in a widget.
 
@@ -352,7 +352,7 @@ Common repairs:
 | A control variable is rejected | Use a JavaScript-identifier-like name such as `max_replicas`      |
 | An expression returns `—`      | Check unknown variables, function names and non-numeric values    |
 | `columns` is rejected          | Supply an array of block arrays                                   |
-| An HTML widget is missing      | The operator may have set `allowHtml: false`                      |
+| An HTML widget is missing      | `html` blocks are off unless the operator sets `allowHtml: true`  |
 | An old board is folded away    | Expand its tool row, or look for the pinned copy under the answer |
 
 ## 10. Review before shipping

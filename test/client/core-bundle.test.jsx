@@ -59,7 +59,9 @@ describe('production bundle', () => {
       // React re-dispatches render errors as window `error` events in dev; a crashing block is
       // reported through its inline notice below, so keep jsdom's console quiet.
       window.addEventListener('error', (event) => event.preventDefault())
-      const board = norm(JSON.parse(readFileSync(join(FIXTURES, file), 'utf8')))
+      const board = norm(JSON.parse(readFileSync(join(FIXTURES, file), 'utf8')), {
+        allowHtml: true,
+      })
       const { container } = render(<bundle.Board board={board} host={host()} variant="pinned" />)
       const check = () => {
         const crashed = [...container.querySelectorAll('[data-dbd-error="crash"]')].map((el) =>

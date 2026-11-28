@@ -30,7 +30,7 @@ describe('buildFrameDocument', () => {
     expect(doc.documentElement.getAttribute('data-scheme')).toBe('light')
   })
 
-  it('has a CSP that forbids every network and subresource channel', () => {
+  it('has a CSP that blocks fetch, subresources, forms, subframes and plugins', () => {
     for (const directive of [
       "default-src 'none'",
       "connect-src 'none'",

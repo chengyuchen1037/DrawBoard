@@ -3150,7 +3150,7 @@ window.__ModuleLoader__.load({
           t,
           motion: motion2,
           scheme,
-          allowHtml: host?.allowHtml !== false,
+          allowHtml: host?.allowHtml === true,
           variant: variant === "pinned" || variant === "inline" ? variant : "live",
           rootRef
         }),
@@ -8120,7 +8120,7 @@ window.__ModuleLoader__.load({
       constructor(options) {
         const opt = isObj5(options) ? options : {};
         const pos = (v, d) => isFiniteNum(v) && v > 0 ? Math.floor(v) : d;
-        this.allowHtml = opt.allowHtml !== false;
+        this.allowHtml = opt.allowHtml === true;
         this.maxBlocks = pos(opt.maxBlocks, LIMITS.maxBlocks);
         this.maxSpecBytes = pos(opt.maxSpecBytes, LIMITS.maxSpecBytes);
         this.issues = [];
@@ -11308,7 +11308,7 @@ window.__ModuleLoader__.load({
     // src/client/chat/config.js
     var import_react15 = require("react");
     var CONFIG_ROUTE = "/drawboard/config.json";
-    var snapshot = Object.freeze({ allowHtml: true, loaded: false });
+    var snapshot = Object.freeze({ allowHtml: false, loaded: false });
     var started = false;
     var listeners = /* @__PURE__ */ new Set();
     function publish(next) {
@@ -11341,7 +11341,7 @@ window.__ModuleLoader__.load({
           return () => listeners.delete(listener);
         },
         () => snapshot.allowHtml,
-        () => true
+        () => false
       );
     }
 
@@ -11481,7 +11481,7 @@ window.__ModuleLoader__.load({
         return false;
       }
     }
-    function createBoardHost({ ctx, sessionId, inputActions, t, key, allowHtml = true }) {
+    function createBoardHost({ ctx, sessionId, inputActions, t, key, allowHtml = false }) {
       return {
         t,
         allowHtml,

@@ -31,8 +31,24 @@ describe('public examples', () => {
 
   it.each(files)('%s is valid JSON and normalizes with no issues', (name) => {
     const spec = JSON.parse(readFileSync(new URL(name, directory), 'utf8'))
-    const { board, issues } = normalizeBoard(spec)
+    const { board, issues } = normalizeBoard(spec, { allowHtml: true })
     expect(board, formatIssues(issues)).not.toBeNull()
     expect(issues, formatIssues(issues)).toEqual([])
+  })
+
+  // html blocks are off by default, and the README marks the examples that need allowHtml: true
+  const needsHtml = ['html-canvas.json', 'kitchen-sink.json']
+  it.each(files)('%s is rejected by default exactly when it has an html block', (name) => {
+    const spec = JSON.parse(readFileSync(new URL(name, directory), 'utf8'))
+    const hasHtml = JSON.stringify(spec).includes('"type":"html"')
+    expect(hasHtml).toBe(needsHtml.includes(name))
+    const { board, issues } = normalizeBoard(spec)
+    if (hasHtml) {
+      expect(board).toBeNull()
+      expect(issues.some((i) => i.message.includes('html blocks are disabled'))).toBe(true)
+    } else {
+      expect(board, formatIssues(issues)).not.toBeNull()
+      expect(issues, formatIssues(issues)).toEqual([])
+    }
   })
 })

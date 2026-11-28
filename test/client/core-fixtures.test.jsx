@@ -34,7 +34,7 @@ describe('fixture boards', () => {
   it.each(files)('renders %s on every tab without a crash in the core blocks', (file) => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     const raw = JSON.parse(readFileSync(join(DIR, file), 'utf8'))
-    const board = norm(raw)
+    const board = norm(raw, { allowHtml: true })
     const { container } = renderBoard(board)
     const root = container.querySelector('.dbd-root')
     expect(root).toBeTruthy()

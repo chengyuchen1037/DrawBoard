@@ -20,8 +20,10 @@ Read [SPEC.md](./SPEC.md) first — it defines the board language this document 
 - **Two halves, one shared core.** `src/shared` is pure, dependency-free ESM used by the Host
   directly and bundled into the Client by esbuild. Validation therefore can never drift
   between "what the model is told" and "what the user sees".
-- **No network, no secrets, no eval.** Boards are data. The only executable surface is the
-  `html` block inside a sandboxed iframe (opaque origin, CSP `connect-src 'none'`, host-side confirmation for sends).
+- **No secrets, no eval, no outbound requests from boards.** Boards are data. The only
+  executable surface is the `html` block, off by default, inside a sandboxed iframe (opaque origin,
+  a CSP that blocks fetch, images, CSS links, forms and subframes but not script self-navigation,
+  WebRTC or `dns-prefetch`, and host-side confirmation for sends).
 
 ## 2. Repository map & ownership
 
@@ -129,7 +131,7 @@ Never produces HTML strings. Input length is clipped to 20 000 chars.
 
 ```js
 normalizeBoard(raw: unknown, options?: {
-  allowHtml?: boolean            // default true
+  allowHtml?: boolean            // default false: only `true` accepts html blocks
   maxBlocks?: number             // default LIMITS.maxBlocks
   maxSpecBytes?: number          // default LIMITS.maxSpecBytes
 }) → { board: Board | null, issues: Issue[], stats: Stats }
@@ -193,7 +195,7 @@ b.reset() // restore initial vars/selection/tab
 b.t(key, params) // localized chrome strings (see src/client/chat/locale.js)
 b.motion // boolean: animations allowed (board.animate && !prefers-reduced-motion)
 b.scheme // 'light' | 'dark'
-b.allowHtml // boolean
+b.allowHtml // boolean: true only when the host passes allowHtml: true
 b.variant // 'live' | 'pinned' | 'inline'
 ```
 
@@ -298,7 +300,8 @@ Frame → parent (validated: `event.source === iframe.contentWindow`, `msg.drawb
 `send` never submits directly: the parent shows an inline confirmation bar under the frame
 (Send / Edit / Dismiss). `open` likewise requires a click on a host-rendered Open link button and
 uses `noopener,noreferrer`. Rate limits: 1 request / 800 ms, ≤ 20 per frame lifetime, text ≤ 2000 chars.
-A second frame `load` is treated as navigation/reload and replaces the widget with a notice.
+A second frame `load` is treated as navigation/reload and replaces the widget with a notice (the
+navigation request has already gone out by then). `draft` fills the composer without a confirmation.
 
 ## 8. Testing & quality bar
 

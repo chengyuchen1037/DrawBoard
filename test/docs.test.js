@@ -36,7 +36,8 @@ describe('documentation examples', () => {
       if (!existsSync(url)) return
       const examples = boardExamples(readFileSync(url, 'utf8'))
       for (const [index, spec] of examples.entries()) {
-        const { board, issues } = normalizeBoard(spec)
+        // documentation examples may include `html` blocks, which need allowHtml: true
+        const { board, issues } = normalizeBoard(spec, { allowHtml: true })
         expect(board, `example ${index + 1}: ${formatIssues(issues)}`).not.toBeNull()
         expect(issues, `example ${index + 1}: ${formatIssues(issues)}`).toEqual([])
       }

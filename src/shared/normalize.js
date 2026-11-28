@@ -819,7 +819,7 @@ class Ctx {
   constructor(options) {
     const opt = isObj(options) ? options : {}
     const pos = (v, d) => (isFiniteNum(v) && v > 0 ? Math.floor(v) : d)
-    this.allowHtml = opt.allowHtml !== false
+    this.allowHtml = opt.allowHtml === true // fail closed: html blocks need an explicit true
     this.maxBlocks = pos(opt.maxBlocks, LIMITS.maxBlocks)
     this.maxSpecBytes = pos(opt.maxSpecBytes, LIMITS.maxSpecBytes)
     /** @type {Issue[]} */

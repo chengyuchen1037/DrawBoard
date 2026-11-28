@@ -23,7 +23,7 @@ const host = {
 }
 
 const mount = document.getElementById('root')
-const { board, issues } = normalizeBoard(config.board)
+const { board, issues } = normalizeBoard(config.board, { allowHtml: host.allowHtml })
 
 if (board) {
   createRoot(mount).render(<Board board={board} host={host} variant={config.variant ?? 'pinned'} />)

@@ -1,11 +1,11 @@
 {
   "title": "Sandboxed particle field",
-  "subtitle": "custom canvas · no network",
+  "subtitle": "custom canvas · needs allowHtml",
   "icon": "bolt",
   "blocks": [
     {
       "type": "text",
-      "text": "A custom animation for cases the declarative blocks cannot express. The frame follows the host theme and cannot access the network."
+      "text": "A custom animation for cases the declarative blocks cannot express. The frame follows the host theme. It only runs when the operator sets allowHtml: true, because a sandboxed frame is not network-isolated."
     },
     {
       "type": "html",

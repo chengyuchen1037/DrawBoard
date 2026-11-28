@@ -63,9 +63,9 @@ export function draftPrompt(inputActions, text) {
  * @param {any} [options.inputActions]
  * @param {(key: string, params?: object) => string} options.t
  * @param {string} options.key        stable per board occurrence (session + call)
- * @param {boolean} [options.allowHtml]
+ * @param {boolean} [options.allowHtml]  default false: html runs only when the caller says so
  */
-export function createBoardHost({ ctx, sessionId, inputActions, t, key, allowHtml = true }) {
+export function createBoardHost({ ctx, sessionId, inputActions, t, key, allowHtml = false }) {
   return {
     t,
     allowHtml,

@@ -168,7 +168,7 @@
           "type": "html",
           "title": "Sandboxed custom UI",
           "height": 120,
-          "html": "<p style='margin:0'>A network-less frame with <button id='b'>a button</button>.</p><script>document.getElementById('b').onclick=()=>drawboard.draft('Tell me more about sandboxed widgets: ')</script>"
+          "html": "<p style='margin:0'>A sandboxed frame with <button id='b'>a button</button>.</p><script>document.getElementById('b').onclick=()=>drawboard.draft('Tell me more about sandboxed widgets: ')</script>"
         }
       ]
     }

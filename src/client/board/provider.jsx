@@ -845,7 +845,7 @@ export function BoardProvider({ board, host, variant = 'live', children }) {
       t,
       motion,
       scheme,
-      allowHtml: host?.allowHtml !== false,
+      allowHtml: host?.allowHtml === true,
       variant: variant === 'pinned' || variant === 'inline' ? variant : 'live',
       rootRef,
     }),

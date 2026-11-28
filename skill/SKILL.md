@@ -47,7 +47,7 @@ Text fields accept light Markdown: `**bold**`, `*italic*`, `` `code` ``, `~~stri
 
 **actions** — `{items:[{label, send?, draft?, set?, select?, confirm?, primary?, tone?, disabled?}], align}`. `send` posts the text as the user's next message; `draft` puts it in their composer; `set` writes variables; `select` selects an item id.
 
-**html** (when enabled) — `{html, title?, height?}`: custom HTML/CSS/JS in a sandboxed, **network-less** frame (no external scripts, fonts or images; use inline code and `data:` URLs). Page helpers: `drawboard.send(text)` / `drawboard.draft(text)` (the user must confirm a send), `drawboard.theme`, CSS variables `--db-bg --db-fg --db-accent …`. Use it only when no declarative block fits (canvas animations, simulations).
+**html** (off unless the operator enabled it; otherwise the tool rejects it, so use declarative blocks) — `{html, title?, height?}`: custom HTML/CSS/JS in a sandboxed frame whose CSP blocks `fetch` and external scripts, fonts, images, forms and subframes (use inline code and `data:` URLs). The frame is **not** network-isolated, so never put conversation or user data into a URL, navigation or other outbound request. Page helpers: `drawboard.send(text)` (the user must confirm) / `drawboard.draft(text)` (fills the composer without asking), `drawboard.theme`, CSS variables `--db-bg --db-fg --db-accent …`. Use it only when no declarative block fits (canvas animations, simulations).
 
 ## Links, state, expressions
 
@@ -379,7 +379,7 @@ Text fields accept light Markdown: `**bold**`, `*italic*`, `` `code` ``, `~~stri
 | Unknown block `type`                         | The error lists the valid types; use them.                                                             |
 | `{{ obj.field }}` or assignments             | Not supported: only variables, literals, operators and the listed functions.                           |
 | Reactive tone/type/id                        | Only the fields listed above accept `{{ }}`; use `when`/`highlight` for conditional looks.             |
-| `html` that fetches from the network         | The frame has no network or external resources: inline everything.                                     |
+| `html` that fetches from the network         | The CSP blocks `fetch` and external resources: inline everything (and `html` may be switched off).     |
 | Describing the board again in chat           | Don't. Say what to look at, or nothing.                                                                |
 
 ## Talking back

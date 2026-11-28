@@ -6,6 +6,7 @@ import { RenderBlocks } from '../../src/client/board/registry.js'
 import { HtmlBlock } from '../../src/client/board/blocks/html.jsx'
 import { EN } from '../../src/client/board/strings-html.js'
 import { normalizeBoard } from '../../src/shared/normalize.js'
+import { clearParsedBoards, parseBoardArgs } from '../../src/client/chat/boards.js'
 
 const t = (key, params) => {
   const template = EN[key] ?? key
@@ -14,10 +15,11 @@ const t = (key, params) => {
 
 function setup({ html = '<p>hi</p>', block = {}, host = {} } = {}) {
   const spec = { blocks: [{ type: 'html', id: 'w', html, ...block }] }
-  const { board, issues } = normalizeBoard(spec)
+  const { board, issues } = normalizeBoard(spec, { allowHtml: true })
   expect(board, JSON.stringify(issues)).not.toBeNull()
   const fakeHost = {
     t,
+    allowHtml: true,
     sendPrompt: vi.fn(async () => ({ ok: true })),
     draftPrompt: vi.fn(),
     ...host,
@@ -72,6 +74,59 @@ describe('HtmlBlock rendering', () => {
     const { container } = setup({ host: { allowHtml: false } })
     expect(container.querySelector('iframe')).toBeNull()
     expect(screen.getByRole('note').textContent).toMatch(/turned off/)
+  })
+})
+
+describe('html stays off unless the host says so', () => {
+  const htmlSpec = { blocks: [{ type: 'html', id: 'w', html: '<p>hi</p>' }] }
+  const renderWith = (board, host) =>
+    render(
+      <BoardProvider board={board} host={host} variant="live">
+        <RenderBlocks blocks={board.tabs[0].blocks} />
+      </BoardProvider>,
+    )
+
+  it('mounts no frame when the host gives no allowHtml, or anything but the boolean true', () => {
+    for (const host of [
+      { allowHtml: undefined },
+      { allowHtml: null },
+      { allowHtml: 'true' },
+      { allowHtml: 1 },
+    ]) {
+      const { container, unmount } = setup({ host })
+      expect(container.querySelector('iframe'), JSON.stringify(host)).toBeNull()
+      expect(container.querySelector('.dbd-html-note').getAttribute('data-state')).toBe('disabled')
+      unmount()
+    }
+  })
+
+  it('mounts no frame when there is no host at all', () => {
+    const { board } = normalizeBoard(htmlSpec, { allowHtml: true })
+    const { container } = render(
+      <BoardProvider board={board} variant="live">
+        <RenderBlocks blocks={board.tabs[0].blocks} />
+      </BoardProvider>,
+    )
+    expect(container.querySelector('iframe')).toBeNull()
+    expect(container.querySelector('.dbd-html-note').getAttribute('data-state')).toBe('disabled')
+  })
+
+  it('a logged board parses with its html block, but mounts a frame only when the host allows it', () => {
+    clearParsedBoards()
+    const parsed = parseBoardArgs(JSON.stringify(htmlSpec))
+    // parsing lets the html block through (the display gate is the renderer's allowHtml)...
+    expect(parsed.board).not.toBeNull()
+    expect(parsed.board.tabs[0].blocks[0]).toMatchObject({ type: 'html', html: '<p>hi</p>' })
+    // ...and with the host's default (no allowHtml) nothing is mounted
+    const closed = renderWith(parsed.board, { t })
+    expect(closed.container.querySelector('iframe')).toBeNull()
+    expect(closed.container.querySelector('.dbd-html-note').getAttribute('data-state')).toBe(
+      'disabled',
+    )
+    closed.unmount()
+    // only an explicit true mounts the sandboxed frame
+    const open = renderWith(parsed.board, { t, allowHtml: true })
+    expect(open.container.querySelector('iframe')).not.toBeNull()
   })
 })
 
@@ -209,8 +264,9 @@ describe('sizing, theme and navigation', () => {
   })
 
   it('reloads only when the html itself changes', () => {
-    const spec = (html) => normalizeBoard({ blocks: [{ type: 'html', id: 'w', html }] }).board
-    const host = { t, sendPrompt: vi.fn(), draftPrompt: vi.fn() }
+    const spec = (html) =>
+      normalizeBoard({ blocks: [{ type: 'html', id: 'w', html }] }, { allowHtml: true }).board
+    const host = { t, allowHtml: true, sendPrompt: vi.fn(), draftPrompt: vi.fn() }
     const view = render(
       <BoardProvider board={spec('<p>one</p>')} host={host} variant="live">
         <HtmlBlock block={spec('<p>one</p>').tabs[0].blocks[0]} />

@@ -133,4 +133,11 @@ describe('createBoardHost', () => {
     host.persist.save({ tabId: 'a' })
     expect(persistFor('s1:call1').load()).toEqual({ tabId: 'a' })
   })
+
+  it('keeps html disabled unless the caller enables it', () => {
+    const base = { ctx: ctxWith({}), sessionId: 's1', t: (k) => k, key: 's1:call2' }
+    expect(createBoardHost(base).allowHtml).toBe(false)
+    expect(createBoardHost({ ...base, allowHtml: undefined }).allowHtml).toBe(false)
+    expect(createBoardHost({ ...base, allowHtml: true }).allowHtml).toBe(true)
+  })
 })

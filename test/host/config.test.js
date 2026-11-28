@@ -22,7 +22,58 @@ describe('resolveConfig', () => {
   it('ignores invalid booleans instead of flipping the default', () => {
     expect(resolveConfig({ skill: 'nope', allowHtml: 3 })).toMatchObject({
       skill: true,
-      allowHtml: true,
+      allowHtml: false,
+    })
+  })
+
+  describe('allowHtml fails closed', () => {
+    it('is off in the documented defaults', () => {
+      expect(DEFAULT_CONFIG.allowHtml).toBe(false)
+      expect(resolveConfig(undefined).allowHtml).toBe(false)
+      expect(resolveConfig(null).allowHtml).toBe(false)
+      expect(resolveConfig({}).allowHtml).toBe(false)
+      expect(resolveConfig({ skill: false }).allowHtml).toBe(false)
+    })
+
+    it('turns on only for the boolean true or the string "true"', () => {
+      expect(resolveConfig({ allowHtml: true }).allowHtml).toBe(true)
+      expect(resolveConfig({ allowHtml: 'true' }).allowHtml).toBe(true)
+    })
+
+    it('stays off for an explicit false, "false" or an undefined value', () => {
+      expect(resolveConfig({ allowHtml: false }).allowHtml).toBe(false)
+      expect(resolveConfig({ allowHtml: 'false' }).allowHtml).toBe(false)
+      expect(resolveConfig({ allowHtml: undefined }).allowHtml).toBe(false)
+    })
+
+    // each value is wrapped in its own row: a bare `[]` would be spread as "no arguments"
+    it.each(
+      ['off', 'no', '0', 'on', 'yes', '1', 'True', 'TRUE', ' true ', '', 0, 1, null, [], {}].map(
+        (value) => [value],
+      ),
+    )(
+      'falls back to off for the unrecognised value %j (a YAML typo cannot enable html)',
+      (value) => {
+        expect(resolveConfig({ allowHtml: value }).allowHtml).toBe(false)
+      },
+    )
+
+    it('keeps the other settings independent of allowHtml', () => {
+      expect(resolveConfig({ allowHtml: 'off', skill: false, maxBlocks: 50 })).toEqual({
+        ...DEFAULT_CONFIG,
+        skill: false,
+        allowHtml: false,
+        maxBlocks: 50,
+      })
+    })
+
+    it('is off when reading the value throws', () => {
+      const hostile = {
+        get allowHtml() {
+          throw new Error('boom')
+        },
+      }
+      expect(resolveConfig(hostile).allowHtml).toBe(false)
     })
   })
 

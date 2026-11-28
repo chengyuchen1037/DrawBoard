@@ -38,7 +38,7 @@ DrawBoard 把交互留在对话里：
 
 - **对模型**：一个声明式工具、宽容但明确的校验，以及按需加载的 `drawboard` 技能和示例。
 - **对用户**：可点击详情、标签页、表单、图表、动画流程，以及能继续对话的按钮。
-- **对管理者**：零运行时依赖、自定义组件无网络权限，并有清晰的安全边界。
+- **对管理者**：零运行时依赖、自定义 `html` 组件默认关闭，并有清晰的安全边界。
 
 ## 功能
 
@@ -63,7 +63,7 @@ DrawBoard 把交互留在对话里：
 
 ### 必要时完全自定义
 
-沙箱化的 **`html`** 模块支持 Canvas 动画、仿真和小型自定义组件。它是补充能力，而不是默认方式：声明式模块天然适配主题、支持键盘操作，并具有更小的攻击面。
+沙箱化的 **`html`** 模块支持 Canvas 动画、仿真和小型自定义组件。它是补充能力，而不是默认方式，并且**默认关闭，只有管理者设置 `allowHtml: true` 才可用**：声明式模块天然适配主题、支持键盘操作，并具有更小的攻击面。
 
 ## 安装
 
@@ -236,7 +236,7 @@ flowchart LR
 }
 ```
 
-框架内提供 `drawboard.send(text)`、`draft(text)`、`resize(px)`、`theme` 和 `onTheme(fn)`，并继承 `--db-bg`、`--db-fg`、`--db-accent` 等主题变量。启用前请阅读下面的**安全模型**。
+框架内提供 `drawboard.send(text)`、`draft(text)`、`resize(px)`、`theme` 和 `onTheme(fn)`，并继承 `--db-bg`、`--db-fg`、`--db-accent` 等主题变量。`html` 模块**默认关闭**：管理者设置 `allowHtml: true` 之前，工具会拒绝它。启用前请阅读下面的**安全模型**，并且只在输入可信时启用。
 
 ## 配置
 
@@ -248,12 +248,14 @@ bundle 的 `cordis.patch.yml` 中只有一行 `drawboard` 配置，所有键均�
       name: 'dsh-drawboard'
       config:
         skill: true # 注册按需加载的 drawboard 技能
-        allowHtml: true # 允许沙箱化的 html 模块
+        allowHtml: false # html 模块默认关闭；启用前请阅读 SECURITY.md
         maxSpecBytes: 262144 # 单个版块的最大 UTF-8 JSON 字节数
         maxBlocks: 600 # 单个版块的最大模块数
 ```
 
-`allowHtml: false` 不仅在工具调用时生效，也在展示旧版块时生效，因此已有自定义组件也会停止执行。浏览器只通过一个只读 Host 路由获取该公开设置，不暴露任何密钥。
+`html` 模块**默认关闭**。`allowHtml` 为 `false` 时，工具调用会拒绝它，浏览器也不会运行对话里已有的 html 模块，因此已有自定义组件也会停止执行。只有布尔值 `true` 或字符串 `"true"` 才会开启：缺省值或其他任何写法（`off`、`no`、`0`、拼写错误）都保持关闭。浏览器只通过一个只读 Host 路由获取该公开设置，答复缓慢、失败或无法识别时按 `false` 处理，不暴露任何密钥。
+
+只有在你信任模型读到的全部内容时才设置 `allowHtml: true`（原因见**安全模型**）。
 
 ## 安全模型
 
@@ -264,11 +266,13 @@ DrawBoard 将模型生成的 UI 视为不可信输入。
 | 声明式版块    | 仅 JSON；校验并限制大小；以 React 元素渲染，绝不注入 HTML                          |
 | 表达式        | 手写解析器/解释器；无 `eval`、`Function`、属性访问或原型遍历                       |
 | 富文本        | 小型 Markdown AST；只允许绝对 HTTP(S)/mailto 链接；原始 HTML 作为文本显示          |
-| 自定义 HTML   | `<iframe sandbox="allow-scripts">`，不透明源；CSP 禁止网络、表单、子框架和外部资源 |
+| 自定义 HTML   | 默认关闭；沙箱化的不透明源 iframe 加 CSP，但**不是**网络隔离（见下文）             |
 | 组件 → 智能体 | 严格校验消息来源和结构、限制频率；必须由用户点击宿主渲染的“发送”确认，不会自动提交 |
 | 组件链接      | 用户确认后以 `noopener,noreferrer` 打开；拒绝危险协议                              |
-| 页面跳转      | 组件一旦跳转或重载框架，即被停止并替换为提示                                       |
+| 页面跳转      | 组件一旦跳转或重载框架，即被停止并替换为提示（第一个请求已发出）                   |
 | 主题数据      | 只有经过清洗的颜色和字体值会传入框架                                               |
+
+**为什么 `html` 默认关闭。** 框架的 CSP 能拦住 `fetch`、图片、CSS 的 `url()`/`@import`、表单和子框架，但 CSP 无法限制导航：框内脚本仍可把框架自己导航到带着数据的网址、建立 WebRTC 连接或触发 `dns-prefetch`，全程无需点击；用来停掉跳转组件的检查在第一个请求发出之后才运行。组件的 `drawboard.draft(text)` 还会不经确认写入输入框（仍需用户自己按发送），而 `send` 和 `open` 一定会先确认。开启 `html` 后，被提示注入的模型因此多出一条无需审批、且不受 `denyEffects: ['web']` 这类宿主工具策略约束的外联通道。只在输入可信时开启。
 
 声明式按钮被**用户**点击时，会有意发送其配置的消息，按钮提示中可预览内容。与所有智能体 UI 一样，执行前仍应检查模型撰写的文字。
 
@@ -276,18 +280,18 @@ DrawBoard 将模型生成的 UI 视为不可信输入。
 
 ## 示例
 
-| 示例                                              | 展示内容                               |
-| ------------------------------------------------- | -------------------------------------- |
-| [架构浏览器](examples/architecture-explorer.json) | 标签页、嵌套可选卡片、连线和详情面板   |
-| [仪表盘](examples/dashboard.json)                 | 指标、趋势线、进度、折线图和可排序表格 |
-| [计算器](examples/calculator.json)                | 滑块、选项、表达式和联动图表           |
-| [决策版块](examples/decision-board.json)          | 选项、条件控件和回传动作               |
-| [流程动画](examples/pipeline-animation.json)      | 播放器驱动步骤、高亮和动态连线         |
-| [流程图](examples/flowchart.json)                 | 自动布局与可选节点                     |
-| [表单向导](examples/form-wizard.json)             | 输入、实时摘要、校验和草稿             |
-| [事故复盘](examples/incident-postmortem.json)     | 时间线、影响指标和后续动作             |
-| [模块画廊](examples/kitchen-sink.json)            | 所有模块类别                           |
-| [Canvas 组件](examples/html-canvas.json)          | 沙箱动画与主题联动                     |
+| 示例                                              | 展示内容                                     |
+| ------------------------------------------------- | -------------------------------------------- |
+| [架构浏览器](examples/architecture-explorer.json) | 标签页、嵌套可选卡片、连线和详情面板         |
+| [仪表盘](examples/dashboard.json)                 | 指标、趋势线、进度、折线图和可排序表格       |
+| [计算器](examples/calculator.json)                | 滑块、选项、表达式和联动图表                 |
+| [决策版块](examples/decision-board.json)          | 选项、条件控件和回传动作                     |
+| [流程动画](examples/pipeline-animation.json)      | 播放器驱动步骤、高亮和动态连线               |
+| [流程图](examples/flowchart.json)                 | 自动布局与可选节点                           |
+| [表单向导](examples/form-wizard.json)             | 输入、实时摘要、校验和草稿                   |
+| [事故复盘](examples/incident-postmortem.json)     | 时间线、影响指标和后续动作                   |
+| [模块画廊](examples/kitchen-sink.json)            | 所有模块类别（需要 `allowHtml: true`）       |
+| [Canvas 组件](examples/html-canvas.json)          | 沙箱动画与主题联动（需要 `allowHtml: true`） |
 
 <details>
 <summary>更多真实渲染图</summary>
@@ -388,7 +392,7 @@ docs/                     规范、架构和编写指南
 <details>
 <summary><strong>自定义 HTML 被禁用或无法访问网络</strong></summary>
 
-管理者可通过 `allowHtml: false` 禁用。即使启用，框架也没有网络、Cookie、本地存储、父页面 DOM、外部字体或外部脚本权限。请内联代码和资源，或使用声明式模块。
+`html` 模块默认关闭，工具会回复 “html blocks are disabled in this configuration (allowHtml is false)”。信任输入的管理者可设置 `allowHtml: true` 启用（见**安全模型**）；模块画廊和 Canvas 组件两个示例需要它。启用后，框架没有 Cookie、本地存储、父页面 DOM、外部字体或外部脚本权限，CSP 也拦截 `fetch`、图片、CSS 外链、表单和子框架，但**不是**网络隔离：框内脚本自导航、WebRTC 和 `dns-prefetch` 仍然能出去。请内联代码和资源，或使用声明式模块。
 
 </details>
 

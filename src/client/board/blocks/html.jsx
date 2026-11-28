@@ -1,9 +1,12 @@
-// The `html` block: model-authored HTML/CSS/JS in a sandboxed, network-less frame (docs/SPEC.md §5).
+// The `html` block: model-authored HTML/CSS/JS in a sandboxed frame (docs/SPEC.md §5). It is off
+// unless the operator sets allowHtml: true, because the frame is not network-isolated.
 //
 // Security model (see frame.js and SECURITY.md): the frame is untrusted code in
-// <iframe sandbox="allow-scripts"> (opaque origin) under a CSP with no network or subresources.
-// It can only send validated messages to this component, and nothing it sends is ever submitted
-// without the user clicking a host-rendered confirmation. Navigation away is detected and stopped.
+// <iframe sandbox="allow-scripts"> (opaque origin) under a CSP that blocks fetch, images, CSS links,
+// forms and subframes, but not script self-navigation, WebRTC or dns-prefetch. It can only send
+// validated messages to this component, and nothing it sends is ever submitted without the user
+// clicking a host-rendered confirmation (`draft` only fills the composer). Navigation away is
+// detected and stopped, but only after the request has already been made.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useBoard } from '../context.js'
 import {
@@ -196,7 +199,8 @@ function HtmlFrame({ block }) {
 
   const onLoad = useCallback(() => {
     // The first load is our own srcdoc. Any further load means the widget navigated (or reloaded)
-    // the frame: drop it rather than let it show an arbitrary page inside the conversation.
+    // the frame: drop it rather than let it show an arbitrary page inside the conversation. This
+    // cannot undo the navigation request, which is already on its way when `load` fires.
     loads.current += 1
     if (loads.current > 1) setBlocked(true)
   }, [])

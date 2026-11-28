@@ -72,6 +72,31 @@ describe('apply', () => {
     expect(denied.writeHead.mock.calls[0][0]).toBe(405)
   })
 
+  it('ships with html blocks off: no config block means the tool rejects them and the route says so', async () => {
+    const htmlBoard = { blocks: [{ type: 'html', html: '<i>x</i>' }] }
+    for (const rawConfig of [undefined, null, {}, { allowHtml: 'off' }]) {
+      const { ctx, registered } = fakeContext()
+      apply(ctx, rawConfig)
+      await expect(registered.tools[0].execute(htmlBoard, {})).rejects.toThrow(
+        /html blocks are disabled/,
+      )
+      const res = { writeHead: vi.fn(), end: vi.fn() }
+      registered.routes[0].handler({ method: 'GET' }, res)
+      expect(JSON.parse(res.end.mock.calls[0][0])).toEqual({ v: 1, allowHtml: false })
+    }
+  })
+
+  it('turns html blocks on only when the operator sets allowHtml: true', async () => {
+    const { ctx, registered } = fakeContext()
+    apply(ctx, { allowHtml: true })
+    await expect(
+      registered.tools[0].execute({ blocks: [{ type: 'html', html: '<i>x</i>' }] }, {}),
+    ).resolves.toMatchObject({ ok: true })
+    const res = { writeHead: vi.fn(), end: vi.fn() }
+    registered.routes[0].handler({ method: 'GET' }, res)
+    expect(JSON.parse(res.end.mock.calls[0][0])).toEqual({ v: 1, allowHtml: true })
+  })
+
   it('tolerates a missing web server and a missing skill registry', () => {
     const { ctx, registered } = fakeContext({ skills: false, webServer: false })
     expect(() => apply(ctx, {})).not.toThrow()

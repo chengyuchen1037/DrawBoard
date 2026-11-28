@@ -19,6 +19,8 @@ const cache = new Map()
  * Never throws. The Client always validates with `allowHtml: true`: the Host already enforced
  * its own policy when the call was made, and the renderer decides at *display* time whether to
  * run html blocks (so an operator can switch them off for old sessions too).
+ * Parsing accepting an html block does not run it: HtmlBlock mounts a frame only when the board
+ * provider's `allowHtml` is true, which is false unless the host says so (see config.js).
  * @param {unknown} argsRaw
  * @returns {ParsedBoard | null} null when there is nothing to parse yet
  */
@@ -34,6 +36,9 @@ export function parseBoardArgs(argsRaw) {
   let result
   try {
     const raw = JSON.parse(argsRaw)
+    // Deliberately `true`, whatever the operator configured: parsing only builds the board. The
+    // display gate is the renderer's `allowHtml` (chat/config.js -> provider.jsx -> html.jsx),
+    // which stays false, and so mounts no frame, until the Host explicitly answers `true`.
     const { board, issues, stats } = normalizeBoard(raw, { allowHtml: true })
     result = { board, issues, stats, raw }
   } catch (error) {

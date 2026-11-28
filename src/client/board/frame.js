@@ -4,9 +4,13 @@
 //
 // Threat model (see SECURITY.md): the frame content is *untrusted code*. It runs in
 // `<iframe sandbox="allow-scripts">` (opaque origin: no cookies, storage or parent DOM) under a CSP
-// that forbids every network and subresource channel. It can only talk to the board through the
-// `postMessage` protocol below, which the parent validates and which can never submit anything on
-// its own: `send` and `open` need an explicit click on a host-rendered confirmation.
+// that blocks fetch/XHR, images, fonts, media, CSS links, forms, subframes and plugins. The frame is
+// NOT network-isolated: a CSP cannot restrict navigation, so a script inside can still navigate the
+// frame to a URL that carries data, open a WebRTC connection or trigger dns-prefetch. That is why
+// `html` blocks are off by default (allowHtml: false). The frame can only talk to the board through
+// the `postMessage` protocol below, which the parent validates and which can never submit anything
+// on its own: `send` and `open` need an explicit click on a host-rendered confirmation (`draft`
+// only fills the composer, without one).
 
 /** Protocol marker carried by every message in both directions. */
 export const FRAME_PROTOCOL = 1
@@ -223,7 +227,8 @@ const REMOVED_SELECTORS = [
  * bridge, then the model's own head/body content. The model may send a fragment or a full
  * document; either way it cannot remove, reorder or shadow the CSP/bridge (they are inserted
  * after parsing and ahead of everything else), and `<meta http-equiv>`, `<base>`, `<link>`,
- * frames and plugins are stripped.
+ * frames and plugins are stripped from the markup as sent. A script can still create such elements
+ * at run time, so the sandbox and the CSP, not this list, are the boundary.
  *
  * @param {object} options
  * @param {string} options.html     model markup (fragment or document)

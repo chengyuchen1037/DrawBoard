@@ -66,7 +66,7 @@
 
 /**
  * @typedef {object} NormalizeOptions
- * @property {boolean} [allowHtml]     default true; false rejects `html` blocks (error)
+ * @property {boolean} [allowHtml]     default false; only `true` accepts `html` blocks (else an error)
  * @property {number} [maxBlocks]      default LIMITS.maxBlocks (600)
  * @property {number} [maxSpecBytes]   default LIMITS.maxSpecBytes (262144)
  */

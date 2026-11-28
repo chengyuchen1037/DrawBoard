@@ -8,7 +8,7 @@ import {
   renderResult,
   summarizeStats,
 } from '../../src/host/tool.js'
-import { DEFAULT_CONFIG } from '../../src/host/config.js'
+import { DEFAULT_CONFIG, resolveConfig } from '../../src/host/config.js'
 import { checkSupportedSchema } from '../helpers/dsh-json-schema.js'
 
 function deepFreeze(value) {
@@ -92,8 +92,31 @@ describe('execute', () => {
     const strict = createDrawBoardTool({ ...DEFAULT_CONFIG, allowHtml: false })
     const board = { blocks: [{ type: 'html', html: '<b>hi</b>' }] }
     await expect(strict.execute(board, {})).rejects.toThrow(/html/i)
-    const lenient = createDrawBoardTool(DEFAULT_CONFIG)
+    const lenient = createDrawBoardTool({ ...DEFAULT_CONFIG, allowHtml: true })
     await expect(lenient.execute(board, {})).resolves.toMatchObject({ ok: true })
+  })
+
+  it('rejects html blocks under the default configuration', async () => {
+    const board = { blocks: [{ type: 'html', html: '<b>hi</b>' }] }
+    for (const config of [DEFAULT_CONFIG, resolveConfig(undefined), resolveConfig({})]) {
+      await expect(createDrawBoardTool(config).execute(board, {})).rejects.toThrow(
+        /html blocks are disabled/,
+      )
+    }
+    // nested inside a tab, too
+    const nested = { tabs: [{ label: 'T', blocks: board.blocks }] }
+    await expect(tool.execute(nested, {})).rejects.toThrow(/html blocks are disabled/)
+  })
+
+  it('accepts html blocks once the operator sets allowHtml to true (or "true")', async () => {
+    const board = { blocks: [{ type: 'html', html: '<b>hi</b>' }] }
+    for (const allowHtml of [true, 'true']) {
+      const enabled = createDrawBoardTool(resolveConfig({ allowHtml }))
+      await expect(enabled.execute(board, {})).resolves.toMatchObject({ ok: true })
+    }
+    // a YAML typo leaves html off
+    const typo = createDrawBoardTool(resolveConfig({ allowHtml: 'off' }))
+    await expect(typo.execute(board, {})).rejects.toThrow(/html blocks are disabled/)
   })
 
   it('honours maxBlocks', async () => {
