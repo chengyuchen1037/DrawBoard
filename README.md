@@ -271,7 +271,7 @@ DrawBoard treats model-authored UI as untrusted input.
 | Navigation         | A widget that navigates or reloads its frame is stopped and replaced by a notice                                            |
 | Theme data         | Only sanitized colour/font values cross into the frame                                                                      |
 
-Declarative action buttons intentionally send their configured text when the **user** clicks them; the tooltip shows what will be sent. As with any agent UI, review model-authored text before approving an action.
+Declarative action buttons that send text first show that exact text in a confirmation step and send it only when the **user** confirms. A `confirm` message from the model is shown above that text, never instead of it, and the tooltip shows the text too. As with any agent UI, review model-authored text before approving an action.
 
 Report vulnerabilities privately through GitHub's private vulnerability reporting; see **[SECURITY.md](SECURITY.md)**.
 

@@ -200,6 +200,8 @@ textarea.dbd-input-field { resize: vertical; min-height: 3.2em; }
   border-radius: 8px; background: var(--dbd-bg2);
 }
 .dbd-actions-confirm-text { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
+.dbd-actions-confirm-text[data-kind="send"] { white-space: pre-wrap; max-height: 12em; overflow-y: auto; }
+.dbd-actions-confirm-text[data-kind="confirm"] + .dbd-actions-confirm-text[data-kind="send"] { flex-basis: 100%; }
 .dbd-actions-status { min-width: 0; color: var(--dbd-fg2); font-size: 0.86em; line-height: 1.4; }
 .dbd-actions-status[data-status="sent"], .dbd-actions-status[data-status="drafted"] { color: var(--dbd-ok); }
 .dbd-actions-status[data-status="error"] { color: var(--dbd-err); }

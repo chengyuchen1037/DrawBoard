@@ -45,7 +45,7 @@ Text fields accept light Markdown: `**bold**`, `*italic*`, `` `code` ``, `~~stri
 
 **Controls** (each declares a variable named by its `id`) — `slider {id,label,min,max,step,value,unit,format,marks}` · `toggle {id,label,value}` · `choice {id,label,options:[str|{value,label,hint,icon}],multiple,variant: pills|cards|radio}` · `input {id,label,placeholder,multiline,kind: text|number}` · `player {id,max,min,step,interval,autoplay,loop,label}` (play/pause/scrub; drives step-through animations).
 
-**actions** — `{items:[{label, send?, draft?, set?, select?, confirm?, primary?, tone?, disabled?}], align}`. `send` posts the text as the user's next message; `draft` puts it in their composer; `set` writes variables; `select` selects an item id.
+**actions** — `{items:[{label, send?, draft?, set?, select?, confirm?, primary?, tone?, disabled?}], align}`. `send` posts the text as the user's next message once the user has read it in an inline confirmation step (a `confirm` message of yours is shown above that text, never instead of it, so add one only when it helps); `draft` puts it in their composer; `set` writes variables; `select` selects an item id.
 
 **html** (when enabled) — `{html, title?, height?}`: custom HTML/CSS/JS in a sandboxed, **network-less** frame (no external scripts, fonts or images; use inline code and `data:` URLs). Page helpers: `drawboard.send(text)` / `drawboard.draft(text)` (the user must confirm a send), `drawboard.theme`, CSS variables `--db-bg --db-fg --db-accent …`. Use it only when no declarative block fits (canvas animations, simulations).
 

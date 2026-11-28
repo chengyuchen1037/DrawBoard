@@ -28,7 +28,7 @@ DrawBoard renders content authored by a model, which may be wrong, manipulated b
 - Boards are JSON, bounded by size/depth/count limits and normalized before execution or display.
 - Rich text becomes React elements; raw HTML is not injected.
 - Expressions use a dedicated parser/interpreter with no `eval`, `Function`, property access, assignments, prototype traversal or unbounded loops.
-- Declarative actions only run from explicit user interaction. Their `send` text is visible before submission.
+- Declarative actions only run from explicit user interaction. Clicking an action that sends text first shows that exact text in a confirmation step, and nothing is sent until the user confirms (Cancel or Escape drops it). A `confirm` message written by the model is shown above that text, never instead of it.
 
 ### Custom HTML surface
 
@@ -41,7 +41,7 @@ DrawBoard renders content authored by a model, which may be wrong, manipulated b
 
 ### Out of scope / important limitations
 
-- A declarative action's text can be misleading even though its transport is safe. Users should read it before clicking.
+- A declarative action's text can be misleading even though its transport is safe. Users should read the text in the confirmation step before confirming.
 - Availability attacks are limited by board/frame bounds and rate limits, but this is not a general-purpose hostile multi-tenant sandbox.
 - Browser and DSH vulnerabilities are outside this repository's control; keep both updated.
 - Preview/development tooling launches a separate local browser with a temporary profile. It must never be pointed at an authenticated Harness page to bypass verification boundaries.

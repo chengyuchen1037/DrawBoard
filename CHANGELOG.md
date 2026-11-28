@@ -4,6 +4,13 @@ All notable changes to DrawBoard are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Security
+
+- A declarative action button no longer sends model-written text as the user's next message on a single click. An action with `send` now always opens the inline confirmation step first, which shows the exact text that will be sent ("Sends: …", in full and scrollable when long); Cancel and Escape send nothing. The text used to appear only in the button tooltip, which touch screens do not show, although SECURITY.md said it was visible before submission.
+- A `confirm` message written by the model is shown above that text, never instead of it, and an empty `confirm` no longer skips the step. Actions without `send` (`draft`, `set`, `select`) behave as before.
+
 ## [0.1.0] - 2026-11-28
 
 ### Added

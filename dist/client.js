@@ -766,6 +766,8 @@ window.__ModuleLoader__.load({
       border-radius: 8px; background: var(--dbd-bg2);
     }
     .dbd-actions-confirm-text { flex: 1 1 12em; min-width: 0; overflow-wrap: anywhere; }
+    .dbd-actions-confirm-text[data-kind="send"] { white-space: pre-wrap; max-height: 12em; overflow-y: auto; }
+    .dbd-actions-confirm-text[data-kind="confirm"] + .dbd-actions-confirm-text[data-kind="send"] { flex-basis: 100%; }
     .dbd-actions-status { min-width: 0; color: var(--dbd-fg2); font-size: 0.86em; line-height: 1.4; }
     .dbd-actions-status[data-status="sent"], .dbd-actions-status[data-status="drafted"] { color: var(--dbd-ok); }
     .dbd-actions-status[data-status="error"] { color: var(--dbd-err); }
@@ -6265,6 +6267,11 @@ window.__ModuleLoader__.load({
       }
       return { send, draft, select, patch };
     }
+    function confirmation(b, action) {
+      const own = action.confirm === void 0 ? "" : b.text(action.confirm).trim();
+      const { send } = resolveAction(b, action);
+      return own || send ? { own, send } : null;
+    }
     function ActionsBlock({ block }) {
       const b = useBoard();
       const uid = (0, import_react10.useId)();
@@ -6328,8 +6335,7 @@ window.__ModuleLoader__.load({
         const action = items[index];
         if (!action) return;
         if (action.send !== void 0 && sending) return;
-        const confirmText = action.confirm === void 0 ? "" : b.text(action.confirm).trim();
-        if (confirmText) {
+        if (confirmation(b, action)) {
           returnFocus.current = index;
           setPending(index);
           return;
@@ -6342,6 +6348,7 @@ window.__ModuleLoader__.load({
         if (index >= 0) setTimeout(() => buttons.current[index]?.focus?.(), 0);
       };
       const pendingAction = pending >= 0 ? items[pending] : null;
+      const pendingConfirm = pendingAction ? confirmation(b, pendingAction) : null;
       return /* @__PURE__ */ (0, import_react.createElement)("div", { className: "dbd-actions", "data-align": block.align || "start", "data-ctl": "actions" }, /* @__PURE__ */ (0, import_react.createElement)("div", { className: "dbd-actions-row", role: "group", "aria-label": tr(b, "actions.group") }, items.map((action, index) => {
         const { send, draft } = resolveAction(b, action);
         const label = b.text(action.label);
@@ -6373,7 +6380,7 @@ window.__ModuleLoader__.load({
           action.icon ? /* @__PURE__ */ (0, import_react.createElement)(Icon, { name: action.icon, size: 15 }) : null,
           /* @__PURE__ */ (0, import_react.createElement)("span", { className: "dbd-actions-label" }, label)
         ), describedBy ? /* @__PURE__ */ (0, import_react.createElement)("span", { id: describedBy, className: "dbd-sr" }, send ? tr(b, "actions.sends", { text: send }) : draft ? tr(b, "actions.drafts", { text: draft }) : hint) : null);
-      })), pendingAction ? /* @__PURE__ */ (0, import_react.createElement)(
+      })), pendingAction && pendingConfirm ? /* @__PURE__ */ (0, import_react.createElement)(
         "div",
         {
           className: "dbd-actions-confirm",
@@ -6386,7 +6393,8 @@ window.__ModuleLoader__.load({
             }
           }
         },
-        /* @__PURE__ */ (0, import_react.createElement)("span", { className: "dbd-actions-confirm-text" }, b.text(pendingAction.confirm)),
+        pendingConfirm.own ? /* @__PURE__ */ (0, import_react.createElement)("span", { className: "dbd-actions-confirm-text", "data-kind": "confirm" }, pendingConfirm.own) : null,
+        pendingConfirm.send ? /* @__PURE__ */ (0, import_react.createElement)("span", { className: "dbd-actions-confirm-text", "data-kind": "send" }, tr(b, "actions.sends", { text: pendingConfirm.send })) : null,
         /* @__PURE__ */ (0, import_react.createElement)(
           "button",
           {

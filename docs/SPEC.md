@@ -374,10 +374,10 @@ Action: `{ label (plain ≤ 60), send?: expr ≤ 2000, draft?: expr ≤ 2000, se
 At least one of `send`, `draft`, `set`, `select` is required. When several are present they run in that
 order's reverse: `set`, then `select`, then `draft`/`send`.
 
-- `send` → the text becomes **the user's next message** (queued if the agent is busy). The user sees it in the transcript exactly as sent; the button tooltip shows the text before clicking.
+- `send` → the text becomes **the user's next message** (queued if the agent is busy), but only after the user confirms: clicking first opens an inline confirm / cancel step that shows the exact text ("Sends: …"), and Cancel or Escape sends nothing. The user then sees it in the transcript exactly as sent; the button tooltip shows the text too.
 - `draft` → the text is put into the composer for editing.
 - `set` / `select` → purely local (no message).
-- `confirm` → shows an inline "confirm / cancel" step with this text first.
+- `confirm` → text shown in that inline confirm / cancel step. With `send`, it appears above the text that will be sent, never instead of it, and an empty `confirm` does not skip the step; without `send` it is the only text the step shows.
 - Tool result text tells the model that actions arrive as user messages, so it can end its turn after drawing a decision board.
 
 ### Selection variables (read-only)

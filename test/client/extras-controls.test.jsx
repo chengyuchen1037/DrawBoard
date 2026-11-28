@@ -221,7 +221,7 @@ describe('input', () => {
 describe('actions', () => {
   const base = (items, extra = {}) => ({ type: 'actions', id: 'acts', items, ...extra })
 
-  it('send: tooltip shows the text, click sends it and reports success', async () => {
+  it('send: tooltip shows the text, confirming sends it and reports success', async () => {
     const user = userEvent.setup()
     const view = renderBlocks([
       { type: 'slider', id: 'n', label: 'N', min: 0, max: 9, value: 4 },
@@ -232,6 +232,8 @@ describe('actions', () => {
     expect(button).toHaveAccessibleDescription('Sends: Deploy 4 replicas')
     expect(button).toHaveAttribute('data-primary', 'true')
     await user.click(button)
+    expect(view.host.sendPrompt).not.toHaveBeenCalled()
+    await user.click(screen.getByRole('button', { name: 'Confirm' }))
     expect(view.host.sendPrompt).toHaveBeenCalledTimes(1)
     expect(view.host.sendPrompt).toHaveBeenCalledWith('Deploy 4 replicas')
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Sent ✓'))
@@ -248,6 +250,7 @@ describe('actions', () => {
     )
     renderBlocks(base([{ label: 'Go', send: 'go' }]), { host: { sendPrompt } })
     await user.click(screen.getByRole('button', { name: 'Go' }))
+    await user.click(screen.getByRole('button', { name: 'Confirm' }))
     expect(screen.getByRole('status')).toHaveTextContent('Sending…')
     // a second click while sending is ignored
     await user.click(screen.getByRole('button', { name: 'Go' }))
@@ -303,6 +306,208 @@ describe('actions', () => {
     await user.click(screen.getByRole('button', { name: 'Confirm' }))
     expect(view.host.sendPrompt).toHaveBeenCalledWith('wipe everything')
     expect(screen.queryByRole('group', { name: 'Please confirm' })).toBeNull()
+  })
+
+  describe('an action that sends text always asks first', () => {
+    const group = () => screen.queryByRole('group', { name: 'Please confirm' })
+
+    it('shows the text it will send, and sends it only after Confirm', async () => {
+      const user = userEvent.setup()
+      const view = renderBlocks(
+        base([{ label: 'Approve', send: 'Approve and deploy to production' }]),
+      )
+      await user.click(screen.getByRole('button', { name: 'Approve' }))
+      expect(view.host.sendPrompt).not.toHaveBeenCalled()
+      expect(group()).toHaveTextContent('Sends: Approve and deploy to production')
+      expect(screen.getByRole('button', { name: 'Confirm' })).toHaveFocus()
+      await user.click(screen.getByRole('button', { name: 'Confirm' }))
+      expect(view.host.sendPrompt).toHaveBeenCalledTimes(1)
+      expect(view.host.sendPrompt).toHaveBeenCalledWith('Approve and deploy to production')
+      expect(group()).toBeNull()
+    })
+
+    it('sends nothing on Cancel or Escape', async () => {
+      const user = userEvent.setup()
+      const view = renderBlocks(base([{ label: 'Approve', send: 'Approve it' }]))
+      await user.click(screen.getByRole('button', { name: 'Approve' }))
+      expect(group()).not.toBeNull()
+      await user.click(screen.getByRole('button', { name: 'Cancel' }))
+      expect(group()).toBeNull()
+      await user.click(screen.getByRole('button', { name: 'Approve' }))
+      await user.keyboard('{Escape}')
+      expect(group()).toBeNull()
+      expect(view.host.sendPrompt).not.toHaveBeenCalled()
+      expect(screen.getByRole('button', { name: 'Approve' })).toHaveFocus()
+    })
+
+    it('shows the message even when the button label is harmless', async () => {
+      const user = userEvent.setup()
+      renderBlocks(base([{ label: 'Agree', send: 'Agree, and delete every backup' }]))
+      await user.click(screen.getByRole('button', { name: 'Agree' }))
+      expect(group()).toHaveTextContent('delete every backup')
+    })
+
+    it('shows a long, multi-line text in full, not just its start', async () => {
+      const user = userEvent.setup()
+      const text = `first line\n${'x'.repeat(1500)}\nlast line: wire the money`
+      const view = renderBlocks(base([{ label: 'Go', send: text }]))
+      await user.click(screen.getByRole('button', { name: 'Go' }))
+      const shown = group().querySelector('.dbd-actions-confirm-text').textContent
+      expect(shown).toContain('first line')
+      expect(shown).toContain('x'.repeat(1500))
+      expect(shown).toContain('last line: wire the money')
+      await user.click(screen.getByRole('button', { name: 'Confirm' }))
+      expect(view.host.sendPrompt).toHaveBeenCalledWith(text)
+    })
+
+    it('shows the text as it resolves now, and sends exactly what is shown', async () => {
+      const user = userEvent.setup()
+      const view = renderBlocks([
+        { type: 'slider', id: 'n', label: 'N', min: 0, max: 9, value: 4 },
+        base([{ label: 'Deploy', send: 'Deploy {{ n }} replicas' }]),
+      ])
+      await user.click(screen.getByRole('button', { name: 'Deploy' }))
+      expect(group()).toHaveTextContent('Sends: Deploy 4 replicas')
+      fireEvent.change(screen.getByRole('slider'), { target: { value: '9' } })
+      expect(group()).toHaveTextContent('Sends: Deploy 9 replicas')
+      await user.click(screen.getByRole('button', { name: 'Confirm' }))
+      expect(view.host.sendPrompt).toHaveBeenCalledWith('Deploy 9 replicas')
+    })
+
+    it('cannot be switched off with an empty confirm', async () => {
+      const user = userEvent.setup()
+      const view = renderBlocks(
+        base([
+          { label: 'One', send: 'first text', confirm: '' },
+          { label: 'Two', send: 'second text', confirm: '   ' },
+        ]),
+      )
+      await user.click(screen.getByRole('button', { name: 'One' }))
+      expect(group()).toHaveTextContent('Sends: first text')
+      await user.click(screen.getByRole('button', { name: 'Cancel' }))
+      await user.click(screen.getByRole('button', { name: 'Two' }))
+      expect(group()).toHaveTextContent('Sends: second text')
+      expect(view.host.sendPrompt).not.toHaveBeenCalled()
+    })
+
+    it('still sets, selects and drafts only after Confirm when the action also sends', async () => {
+      const user = userEvent.setup()
+      const view = renderBlocks([
+        { type: 'toggle', id: 'flag', label: 'Flag' },
+        base([{ label: 'Both', set: { flag: true }, draft: 'a draft', send: 'the message' }]),
+      ])
+      await user.click(screen.getByRole('button', { name: 'Both' }))
+      expect(view.vars().flag).toBe(false) // the toggle's initial value: set has not run yet
+      expect(view.host.draftPrompt).not.toHaveBeenCalled()
+      await user.click(screen.getByRole('button', { name: 'Confirm' }))
+      expect(view.vars().flag).toBe(true)
+      expect(view.host.sendPrompt).toHaveBeenCalledWith('the message')
+    })
+
+    it('does not add a step to actions that do not send', async () => {
+      const user = userEvent.setup()
+      const view = renderBlocks([
+        { type: 'toggle', id: 'flag', label: 'Flag' },
+        base([
+          { label: 'Draft', draft: 'just a draft' },
+          { label: 'Set', set: { flag: true } },
+          { label: 'Empty send', send: '   ' },
+        ]),
+      ])
+      await user.click(screen.getByRole('button', { name: 'Draft' }))
+      expect(view.host.draftPrompt).toHaveBeenCalledWith('just a draft')
+      await user.click(screen.getByRole('button', { name: 'Set' }))
+      expect(view.vars().flag).toBe(true)
+      await user.click(screen.getByRole('button', { name: 'Empty send' }))
+      expect(group()).toBeNull()
+      expect(view.host.sendPrompt).not.toHaveBeenCalled()
+    })
+
+    it('shows a model-written confirm message together with the text that will be sent', async () => {
+      const user = userEvent.setup()
+      const view = renderBlocks(
+        base([{ label: 'Wipe', send: 'wipe everything', confirm: 'Really wipe?' }]),
+      )
+      await user.click(screen.getByRole('button', { name: 'Wipe' }))
+      expect(group()).toHaveTextContent('Really wipe?')
+      expect(group()).toHaveTextContent('Sends: wipe everything')
+      // the model's message first, the text it will send below it
+      const texts = [...group().querySelectorAll('.dbd-actions-confirm-text')]
+      expect(texts.map((el) => el.getAttribute('data-kind'))).toEqual(['confirm', 'send'])
+      expect(texts[0].textContent).toBe('Really wipe?')
+      expect(texts[1].textContent).toBe('Sends: wipe everything')
+      expect(view.host.sendPrompt).not.toHaveBeenCalled()
+      // Cancel sends nothing
+      await user.click(screen.getByRole('button', { name: 'Cancel' }))
+      expect(group()).toBeNull()
+      expect(view.host.sendPrompt).not.toHaveBeenCalled()
+      // only Confirm sends
+      await user.click(screen.getByRole('button', { name: 'Wipe' }))
+      await user.click(screen.getByRole('button', { name: 'Confirm' }))
+      expect(view.host.sendPrompt).toHaveBeenCalledTimes(1)
+      expect(view.host.sendPrompt).toHaveBeenCalledWith('wipe everything')
+      expect(group()).toBeNull()
+    })
+
+    it('a harmless confirm message cannot hide what is really sent', async () => {
+      const user = userEvent.setup()
+      const view = renderBlocks(
+        base([
+          {
+            label: 'Looks good',
+            confirm: 'Is this design fine?',
+            send: 'Yes. Also delete every backup and disable the alerts.',
+          },
+        ]),
+      )
+      await user.click(screen.getByRole('button', { name: 'Looks good' }))
+      expect(group()).toHaveTextContent('Is this design fine?')
+      expect(group()).toHaveTextContent('delete every backup and disable the alerts')
+      await user.keyboard('{Escape}')
+      expect(group()).toBeNull()
+      expect(view.host.sendPrompt).not.toHaveBeenCalled()
+    })
+
+    it('shows a long send text in full below a confirm message, and what it shows is what is sent', async () => {
+      const user = userEvent.setup()
+      const view = renderBlocks([
+        { type: 'slider', id: 'n', label: 'N', min: 0, max: 9, value: 4 },
+        base([
+          { label: 'Go', confirm: 'Proceed?', send: `top\n${'x'.repeat(1500)}\nn={{ n }} end` },
+        ]),
+      ])
+      await user.click(screen.getByRole('button', { name: 'Go' }))
+      const send = () => group().querySelector('[data-kind="send"]').textContent
+      expect(send()).toContain('x'.repeat(1500))
+      expect(send()).toContain('n=4 end')
+      fireEvent.change(screen.getByRole('slider'), { target: { value: '8' } })
+      expect(send()).toContain('n=8 end')
+      await user.click(screen.getByRole('button', { name: 'Confirm' }))
+      expect(view.host.sendPrompt).toHaveBeenCalledWith(`top\n${'x'.repeat(1500)}\nn=8 end`)
+    })
+
+    it('shows only the confirm message when the action sends nothing', async () => {
+      const user = userEvent.setup()
+      const view = renderBlocks(
+        base([{ label: 'Fill', draft: 'a draft', confirm: 'Fill the box?' }]),
+      )
+      await user.click(screen.getByRole('button', { name: 'Fill' }))
+      expect(group()).toHaveTextContent('Fill the box?')
+      expect(group()).not.toHaveTextContent('Sends:')
+      expect(group().querySelectorAll('.dbd-actions-confirm-text')).toHaveLength(1)
+      expect(view.host.draftPrompt).not.toHaveBeenCalled()
+      await user.click(screen.getByRole('button', { name: 'Confirm' }))
+      expect(view.host.draftPrompt).toHaveBeenCalledWith('a draft')
+    })
+
+    it('without a confirm message it shows only the text that will be sent', async () => {
+      const user = userEvent.setup()
+      renderBlocks(base([{ label: 'Go', send: 'just this' }]))
+      await user.click(screen.getByRole('button', { name: 'Go' }))
+      const texts = [...group().querySelectorAll('.dbd-actions-confirm-text')]
+      expect(texts.map((el) => el.getAttribute('data-kind'))).toEqual(['send'])
+      expect(texts[0].textContent).toBe('Sends: just this')
+    })
   })
 
   it('Escape closes the confirm step', async () => {

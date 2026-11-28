@@ -425,7 +425,20 @@ function resolveAction(b, action) {
   return { send, draft, select, patch }
 }
 
-/** Buttons that talk back: set → select → draft/send, optional inline confirmation. */
+/**
+ * What the confirmation step shows before an action runs, or null when the action runs at once:
+ * `own` is the model's `confirm` message and `send` the exact text that is about to be sent. An
+ * action that sends text always asks first and always shows that text; a `confirm` message is shown
+ * above it, never instead of it, so a harmless sentence cannot cover the real message. An empty
+ * `confirm` does not count, so a model cannot switch the step off.
+ */
+function confirmation(b, action) {
+  const own = action.confirm === undefined ? '' : b.text(action.confirm).trim()
+  const { send } = resolveAction(b, action)
+  return own || send ? { own, send } : null
+}
+
+/** Buttons that talk back: set → select → draft/send, with an inline confirmation before a send. */
 export function ActionsBlock({ block }) {
   const b = useBoard()
   const uid = useId()
@@ -497,8 +510,7 @@ export function ActionsBlock({ block }) {
     const action = items[index]
     if (!action) return
     if (action.send !== undefined && sending) return
-    const confirmText = action.confirm === undefined ? '' : b.text(action.confirm).trim()
-    if (confirmText) {
+    if (confirmation(b, action)) {
       returnFocus.current = index
       setPending(index)
       return
@@ -513,6 +525,8 @@ export function ActionsBlock({ block }) {
   }
 
   const pendingAction = pending >= 0 ? items[pending] : null
+  // Resolved on every render, like run(): what the step shows is what Confirm sends.
+  const pendingConfirm = pendingAction ? confirmation(b, pendingAction) : null
 
   return (
     <div className="dbd-actions" data-align={block.align || 'start'} data-ctl="actions">
@@ -562,7 +576,7 @@ export function ActionsBlock({ block }) {
           )
         })}
       </div>
-      {pendingAction ? (
+      {pendingAction && pendingConfirm ? (
         <div
           className="dbd-actions-confirm"
           role="group"
@@ -574,7 +588,16 @@ export function ActionsBlock({ block }) {
             }
           }}
         >
-          <span className="dbd-actions-confirm-text">{b.text(pendingAction.confirm)}</span>
+          {pendingConfirm.own ? (
+            <span className="dbd-actions-confirm-text" data-kind="confirm">
+              {pendingConfirm.own}
+            </span>
+          ) : null}
+          {pendingConfirm.send ? (
+            <span className="dbd-actions-confirm-text" data-kind="send">
+              {tr(b, 'actions.sends', { text: pendingConfirm.send })}
+            </span>
+          ) : null}
           <button
             type="button"
             ref={confirmButton}
