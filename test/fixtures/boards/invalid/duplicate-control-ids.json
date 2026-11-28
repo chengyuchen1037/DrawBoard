@@ -1,0 +1,6 @@
+{
+  "blocks": [
+    { "type": "slider", "id": "n", "max": 5 },
+    { "type": "choice", "id": "n", "options": ["a", "b"] }
+  ]
+}

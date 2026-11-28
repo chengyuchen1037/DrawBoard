@@ -1,0 +1,86 @@
+{
+  "title": "Service health",
+  "subtitle": "production · last 24 h",
+  "icon": "chart",
+  "tabs": [
+    {
+      "label": "Overview",
+      "icon": "chart",
+      "blocks": [
+        {
+          "type": "stats",
+          "items": [
+            {
+              "label": "Requests",
+              "value": "12.4k",
+              "unit": "/min",
+              "delta": "+8%",
+              "spark": [4, 6, 5, 8, 9, 12]
+            },
+            { "label": "Errors", "value": "0.2%", "tone": "green", "delta": "-0.1%" },
+            { "label": "Uptime", "value": "99.98", "unit": "%", "tone": "green" },
+            {
+              "label": "Active users",
+              "value": "1,842",
+              "delta": "+12%",
+              "spark": [22, 25, 24, 29, 31, 34]
+            }
+          ]
+        },
+        {
+          "type": "row",
+          "children": [
+            { "type": "progress", "label": "Disk", "value": 72, "tone": "amber" },
+            { "type": "progress", "label": "Memory", "value": 61, "tone": "blue" },
+            { "type": "progress", "label": "Error budget", "value": 94, "tone": "green" }
+          ]
+        },
+        {
+          "type": "chart",
+          "kind": "line",
+          "title": "Latency (ms)",
+          "labels": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+          "smooth": true,
+          "series": [
+            { "name": "p50", "data": [80, 76, 90, 70, 74, 68], "tone": "blue" },
+            { "name": "p99", "data": [210, 190, 240, 182, 196, 171], "tone": "amber" }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Services",
+      "icon": "server",
+      "blocks": [
+        {
+          "type": "table",
+          "sortable": true,
+          "columns": [
+            "Service",
+            { "label": "Load", "align": "end", "mono": true },
+            { "label": "p99", "align": "end", "mono": true },
+            "Status"
+          ],
+          "rows": [
+            {
+              "cells": ["api", "62%", "182 ms", "healthy"],
+              "tone": "green",
+              "detail": "Four replicas, all within their SLO."
+            },
+            { "cells": ["worker", "41%", "96 ms", "healthy"], "tone": "green" },
+            {
+              "cells": ["scheduler", "78%", "340 ms", "watch"],
+              "tone": "amber",
+              "detail": "Queue latency increased after the 14:00 deploy."
+            }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "info",
+          "text": "Select a row for operational notes. Click a column heading to sort."
+        }
+      ]
+    }
+  ]
+}

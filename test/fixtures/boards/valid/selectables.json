@@ -1,0 +1,100 @@
+{
+  "title": "Everything selectable",
+  "detail": "bottom",
+  "tabs": [
+    {
+      "id": "all",
+      "label": "All kinds",
+      "selected": "row_b",
+      "blocks": [
+        {
+          "type": "card",
+          "id": "card_a",
+          "title": "A card",
+          "detail": { "title": "Card detail", "meta": "card", "text": "Cards are selectable." }
+        },
+        {
+          "type": "list",
+          "items": [
+            "Plain item",
+            {
+              "text": "List item with detail",
+              "id": "list_a",
+              "detail": "Detail for the list item."
+            },
+            {
+              "text": "Another one",
+              "tone": "amber",
+              "detail": {
+                "text": "Auto id item",
+                "blocks": [{ "type": "kv", "items": { "x": 1, "y": 2 } }]
+              }
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "columns": ["Name", "Value"],
+          "rows": [
+            ["no detail", 1],
+            {
+              "id": "row_b",
+              "cells": ["with detail", 2],
+              "detail": { "title": "Row detail", "text": "Rows are selectable." }
+            },
+            { "cells": ["tone + auto id", 3], "tone": "red", "detail": "third" }
+          ]
+        },
+        {
+          "type": "chips",
+          "items": [
+            "plain",
+            { "label": "chip A", "id": "chip_a", "detail": "Chips can open details." },
+            { "label": "chip B", "tone": "green", "detail": { "title": "Chip B" } },
+            { "label": "sets", "set": { "mode": "fast" } }
+          ]
+        },
+        {
+          "type": "steps",
+          "current": 1,
+          "items": [
+            { "title": "One", "id": "step_one" },
+            { "title": "Two", "detail": "Second step", "id": "step_two" },
+            { "title": "Three", "detail": { "text": "Auto id step" } }
+          ]
+        },
+        {
+          "type": "diagram",
+          "nodes": [
+            { "id": "n1", "label": "Node 1", "detail": "Diagram nodes are selectable." },
+            {
+              "id": "n2",
+              "label": "Node 2",
+              "tone": "purple",
+              "detail": { "title": "Node 2", "text": "Another node." }
+            },
+            { "id": "n3", "label": "Node 3" }
+          ],
+          "edges": [
+            { "from": "n1", "to": "n2" },
+            { "from": "n2", "to": "n3" }
+          ]
+        },
+        { "type": "text", "text": "Mode: {{ mode }} · selected: {{ selected }}" }
+      ]
+    },
+    {
+      "id": "second",
+      "label": "Second",
+      "blocks": [
+        {
+          "type": "card",
+          "id": "card_s",
+          "title": "Selected on load",
+          "selected": true,
+          "detail": { "text": "This tab starts with the card selected." }
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,7 @@
 {
   "name": "dsh-drawboard",
   "version": "0.1.0",
+  "private": true,
   "description": "Interactive boards, architecture diagrams and animated UI for DeepSeek Harness: a model-callable draw_board tool with a themed, sandboxed in-chat renderer.",
   "keywords": [
     "deepseek-harness",

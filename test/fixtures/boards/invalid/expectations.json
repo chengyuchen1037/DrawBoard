@@ -1,0 +1,38 @@
+{
+  "no-content.json": [{ "path": "", "message": "no content" }],
+  "empty-tabs-and-blocks.json": [{ "path": "", "message": "no content" }],
+  "unknown-type.json": [{ "path": "blocks[1].type", "message": "unknown block type" }],
+  "block-not-object.json": [
+    { "path": "tabs[0].blocks[0].children[1]", "message": "must be an object" }
+  ],
+  "block-without-type.json": [{ "path": "blocks[0]", "message": "no \"type\"" }],
+  "columns-empty.json": [{ "path": "blocks[0].columns", "message": "no columns" }],
+  "duplicate-ids.json": [{ "path": "tabs[1].blocks[0].id", "message": "duplicate id \"api\"" }],
+  "control-without-id.json": [{ "path": "blocks[0]", "message": "needs an \"id\"" }],
+  "control-bad-id.json": [{ "path": "blocks[0].id", "message": "not a valid variable name" }],
+  "control-reserved-id.json": [{ "path": "blocks[0].id", "message": "reserved" }],
+  "duplicate-control-ids.json": [{ "path": "blocks[1].id", "message": "duplicate id \"n\"" }],
+  "diagram-no-nodes.json": [{ "path": "blocks[0].nodes", "message": "no nodes" }],
+  "diagram-duplicate-nodes.json": [
+    { "path": "blocks[0].nodes[1].id", "message": "duplicate id \"a\"" }
+  ],
+  "action-empty.json": [{ "path": "blocks[0].items[0]", "message": "at least one of" }],
+  "chart-no-data.json": [{ "path": "blocks[0].series", "message": "no series data" }],
+  "player-no-max.json": [{ "path": "blocks[0]", "message": "needs \"max\"" }],
+  "choice-no-options.json": [{ "path": "blocks[0].options", "message": "no options" }],
+  "table-empty.json": [{ "path": "blocks[0]", "message": "no columns and no rows" }],
+  "html-disabled.json": [
+    {
+      "path": "blocks[0]",
+      "message": "html blocks are disabled",
+      "options": { "allowHtml": false }
+    }
+  ],
+  "too-deep.json": [
+    {
+      "path": "blocks[0].children[0].children[0].children[0].children[0].children[0].children[0].children[0].children[0]",
+      "message": "nested more than 8"
+    }
+  ],
+  "no-blocks-in-tabs.json": [{ "path": "tabs", "message": "no blocks" }]
+}

@@ -1,0 +1,65 @@
+{
+  "title": "Capacity planner",
+  "subtitle": "interactive estimate",
+  "icon": "chart",
+  "state": { "replicas": 3, "rps": 200, "env": "prod" },
+  "blocks": [
+    {
+      "type": "row",
+      "children": [
+        { "type": "slider", "id": "replicas", "label": "Replicas", "min": 1, "max": 12 },
+        {
+          "type": "slider",
+          "id": "rps",
+          "label": "Requests per second",
+          "min": 50,
+          "max": 1000,
+          "step": 50
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "id": "env",
+      "label": "Environment",
+      "options": ["dev", "staging", "prod"]
+    },
+    {
+      "type": "stats",
+      "items": [
+        { "label": "Load per replica", "value": "{{ fixed(rps / replicas, 1) }}", "unit": "rps" },
+        { "label": "Monthly cost", "value": "${{ replicas * (env == 'prod' ? 90 : 30) }}" },
+        {
+          "label": "Headroom",
+          "value": "{{ fixed(max(0, 100 - rps / replicas / 2.5), 0) }}",
+          "unit": "%"
+        }
+      ]
+    },
+    {
+      "type": "progress",
+      "label": "Estimated utilisation",
+      "value": "{{ rps / replicas / 2.5 }}",
+      "tone": "blue"
+    },
+    {
+      "type": "chart",
+      "kind": "bar",
+      "title": "Load distribution",
+      "labels": ["Current", "2× traffic", "3× traffic"],
+      "series": [
+        {
+          "name": "per replica (rps)",
+          "data": ["{{ rps / replicas }}", "{{ rps * 2 / replicas }}", "{{ rps * 3 / replicas }}"],
+          "tone": "teal"
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "warn",
+      "when": "{{ rps / replicas > 200 }}",
+      "text": "Estimated load exceeds 200 rps per replica. Add capacity or reduce traffic."
+    }
+  ]
+}

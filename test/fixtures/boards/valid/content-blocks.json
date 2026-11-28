@@ -1,0 +1,109 @@
+{
+  "title": "Release notes",
+  "subtitle": "2.4.0",
+  "tabs": [
+    {
+      "label": "Summary",
+      "blocks": [
+        { "type": "heading", "text": "What changed", "level": 2, "badge": "new" },
+        {
+          "type": "text",
+          "text": "The **scheduler** now batches small jobs. See [the guide](https://example.com/guide) and `--batch`.\n\nSecond paragraph in *italic*.",
+          "size": "md"
+        },
+        {
+          "type": "text",
+          "text": "Centered caption",
+          "align": "center",
+          "muted": true,
+          "size": "sm"
+        },
+        {
+          "type": "kv",
+          "cols": 2,
+          "items": [
+            { "k": "Version", "v": "2.4.0", "mono": true },
+            { "k": "Channel", "v": "stable", "tone": "green" },
+            { "k": "Size", "v": "18 MB" },
+            { "k": "Signed", "v": "yes" }
+          ]
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Back up the data directory",
+            { "text": "Run the migration", "icon": "gear" },
+            "Restart the service"
+          ]
+        },
+        {
+          "type": "list",
+          "dense": true,
+          "items": [
+            { "text": "Faster start-up", "tone": "green" },
+            { "text": "Fewer allocations", "icon": "bolt" }
+          ]
+        },
+        {
+          "type": "chips",
+          "items": [
+            "python",
+            { "label": "gpu", "tone": "purple", "icon": "gpu" },
+            { "label": "beta", "tone": "amber" }
+          ]
+        },
+        { "type": "callout", "tone": "tip", "title": "Tip", "text": "Pass `--dry-run` first." },
+        {
+          "type": "callout",
+          "tone": "warn",
+          "text": "The old config format is removed.",
+          "icon": "alert"
+        },
+        {
+          "type": "callout",
+          "tone": "error",
+          "title": "Breaking",
+          "text": "`legacy_mode` is gone."
+        },
+        { "type": "callout", "tone": "success", "text": "Upgrade tested on 3 platforms." },
+        { "type": "divider" }
+      ]
+    },
+    {
+      "label": "Details",
+      "blocks": [
+        {
+          "type": "code",
+          "title": "install.sh",
+          "lang": "bash",
+          "code": "pip install drawboard==2.4.0\ndrawboard migrate --dry-run",
+          "copy": true
+        },
+        {
+          "type": "code",
+          "lang": "json",
+          "wrap": true,
+          "maxHeight": 160,
+          "copy": false,
+          "code": "{ \"template\": \"{{ not interpolated }}\", \"ok\": true }"
+        },
+        {
+          "type": "table",
+          "dense": true,
+          "striped": false,
+          "columns": [
+            "Package",
+            { "label": "Size", "align": "end", "mono": true, "width": "90px" },
+            { "label": "State", "tone": "blue" }
+          ],
+          "rows": [
+            ["core", "12 MB", "stable"],
+            ["gpu", "6 MB", "beta"],
+            ["docs", "0.4 MB", "stable"]
+          ]
+        }
+      ]
+    }
+  ]
+}

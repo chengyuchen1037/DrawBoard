@@ -1,0 +1,81 @@
+{
+  "title": "Event-driven ingestion",
+  "subtitle": "animated data flow",
+  "icon": "queue",
+  "blocks": [
+    {
+      "type": "columns",
+      "weights": [1, 1.1, 1],
+      "columns": [
+        [
+          {
+            "type": "card",
+            "id": "source",
+            "title": "Sources",
+            "icon": "globe",
+            "badge": "webhooks",
+            "text": "Signed events from external systems.",
+            "detail": "Every event carries an idempotency key and signature."
+          },
+          {
+            "type": "card",
+            "id": "files",
+            "title": "File drops",
+            "icon": "folder",
+            "badge": "S3",
+            "detail": "Bulk uploads enter the same pipeline."
+          }
+        ],
+        [
+          {
+            "type": "card",
+            "id": "queue",
+            "title": "Durable queue",
+            "icon": "queue",
+            "tone": "blue",
+            "badge": "at least once",
+            "text": "Buffers bursts and retries failures.",
+            "detail": "Messages expire after 24 h; dead letters are retained for inspection."
+          },
+          {
+            "type": "card",
+            "id": "worker",
+            "title": "Workers",
+            "icon": "gear",
+            "tone": "purple",
+            "status": "running",
+            "badge": "auto-scale",
+            "detail": "Concurrency follows queue depth; processing is idempotent."
+          }
+        ],
+        [
+          {
+            "type": "card",
+            "id": "store",
+            "title": "Object store",
+            "icon": "db",
+            "tone": "green",
+            "badge": "versioned",
+            "detail": "Immutable raw payloads plus normalized output."
+          },
+          {
+            "type": "card",
+            "id": "alerts",
+            "title": "Alerts",
+            "icon": "alert",
+            "tone": "amber",
+            "badge": "SLO",
+            "detail": "Alerts on lag, failure rate and dead-letter growth."
+          }
+        ]
+      ]
+    }
+  ],
+  "links": [
+    { "from": "source", "to": "queue", "animated": true },
+    { "from": "files", "to": "queue", "style": "dashed" },
+    { "from": "queue", "to": "worker", "animated": true },
+    { "from": "worker", "to": "store", "animated": true },
+    { "from": "worker", "to": "alerts", "style": "dotted", "tone": "amber" }
+  ]
+}

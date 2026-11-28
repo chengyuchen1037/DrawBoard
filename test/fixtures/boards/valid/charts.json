@@ -1,0 +1,85 @@
+{
+  "title": "Traffic report",
+  "state": { "target": 95 },
+  "tabs": [
+    {
+      "label": "Bars",
+      "blocks": [
+        {
+          "type": "chart",
+          "kind": "bar",
+          "title": "Latency (ms)",
+          "labels": ["p50", "p90", "p99"],
+          "unit": "ms",
+          "series": [
+            { "name": "before", "data": [120, 340, 900] },
+            { "name": "after", "data": [80, 150, "{{ target * 4 }}"], "tone": "green" }
+          ]
+        },
+        {
+          "type": "chart",
+          "kind": "hbar",
+          "title": "Errors by route",
+          "labels": ["/login", "/search", "/upload", "/export"],
+          "stacked": true,
+          "legend": true,
+          "series": [
+            { "name": "4xx", "data": [12, 30, 8, 3], "tone": "amber" },
+            { "name": "5xx", "data": [2, 6, 11, 1], "tone": "red" }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Lines",
+      "blocks": [
+        {
+          "type": "chart",
+          "kind": "line",
+          "title": "Requests per minute",
+          "labels": ["10:00", "10:05", "10:10", "10:15", "10:20"],
+          "smooth": true,
+          "grid": false,
+          "height": 220,
+          "series": [{ "name": "rpm", "data": [320, 410, 380, 520, 610], "tone": "blue" }]
+        },
+        {
+          "type": "chart",
+          "kind": "area",
+          "title": "CPU / memory",
+          "labels": ["Mon", "Tue", "Wed", "Thu"],
+          "legend": true,
+          "series": [
+            { "name": "cpu", "data": [30, 45, 40, 60] },
+            { "name": "mem", "data": [50, 52, 58, 61], "tone": "purple" }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Shares",
+      "blocks": [
+        {
+          "type": "row",
+          "children": [
+            {
+              "type": "chart",
+              "kind": "pie",
+              "title": "Browsers",
+              "labels": ["Chrome", "Safari", "Firefox", "Other"],
+              "series": [{ "data": [58, 21, 11, 10] }]
+            },
+            {
+              "type": "chart",
+              "kind": "donut",
+              "title": "Plans",
+              "labels": ["Free", "Pro", "Team"],
+              "height": 200,
+              "series": [{ "name": "users", "data": [700, 220, 80] }]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "title": "How should we ship this?",
+  "subtitle": "pick one",
+  "icon": "🤔",
+  "detail": "inline",
+  "blocks": [
+    { "type": "text", "text": "Two viable options. Open a card to compare, then choose." },
+    {
+      "type": "grid",
+      "cols": 2,
+      "children": [
+        {
+          "type": "card",
+          "id": "opt_a",
+          "title": "Option A: big bang",
+          "badge": "fast",
+          "tone": "amber",
+          "text": "One release, one weekend.",
+          "detail": {
+            "title": "Big bang",
+            "blocks": [
+              { "type": "kv", "items": { "Effort": "3 days", "Risk": "high", "Rollback": "hard" } },
+              { "type": "callout", "tone": "warn", "text": "No partial rollback." }
+            ]
+          }
+        },
+        {
+          "type": "card",
+          "id": "opt_b",
+          "title": "Option B: incremental",
+          "badge": "safe",
+          "tone": "green",
+          "text": "Ship in four slices.",
+          "selected": true,
+          "detail": {
+            "title": "Incremental",
+            "blocks": [
+              {
+                "type": "kv",
+                "items": { "Effort": "8 days", "Risk": "low", "Rollback": "per slice" }
+              },
+              {
+                "type": "steps",
+                "items": [
+                  { "title": "Slice 1" },
+                  { "title": "Slice 2" },
+                  { "title": "Slice 3" },
+                  { "title": "Slice 4" }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "align": "end",
+      "items": [
+        {
+          "label": "Go with A",
+          "send": "Let's go with option A (big bang).",
+          "tone": "danger",
+          "confirm": "Really ship everything at once?"
+        },
+        { "label": "Go with B", "send": "Let's go with option B (incremental).", "primary": true },
+        { "label": "Neither, discuss", "draft": "I'd like to discuss: " },
+        { "label": "Compare again", "select": "opt_a" }
+      ]
+    }
+  ]
+}

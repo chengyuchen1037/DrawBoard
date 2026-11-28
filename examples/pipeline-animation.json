@@ -1,0 +1,76 @@
+{
+  "title": "Request lifecycle",
+  "subtitle": "play, pause or scrub",
+  "icon": "bolt",
+  "blocks": [
+    {
+      "type": "player",
+      "id": "phase",
+      "max": 3,
+      "interval": 1400,
+      "label": "Step {{ phase + 1 }} of 4"
+    },
+    {
+      "type": "steps",
+      "current": "{{ phase }}",
+      "items": [
+        { "title": "Client", "text": "Build the request" },
+        { "title": "Gateway", "text": "Authenticate and route" },
+        { "title": "Service", "text": "Run the operation" },
+        { "title": "Database", "text": "Commit and respond" }
+      ]
+    },
+    {
+      "type": "row",
+      "children": [
+        {
+          "type": "card",
+          "id": "client",
+          "title": "Client",
+          "icon": "user",
+          "highlight": "{{ phase == 0 }}",
+          "pulse": "{{ phase == 0 }}",
+          "detail": "Creates a signed JSON request."
+        },
+        {
+          "type": "card",
+          "id": "gateway",
+          "title": "Gateway",
+          "icon": "shield",
+          "highlight": "{{ phase == 1 }}",
+          "pulse": "{{ phase == 1 }}",
+          "detail": "Verifies the token and applies rate limits."
+        },
+        {
+          "type": "card",
+          "id": "service",
+          "title": "Service",
+          "icon": "api",
+          "highlight": "{{ phase == 2 }}",
+          "pulse": "{{ phase == 2 }}",
+          "detail": "Runs validation and business logic."
+        },
+        {
+          "type": "card",
+          "id": "database",
+          "title": "Database",
+          "icon": "db",
+          "highlight": "{{ phase == 3 }}",
+          "pulse": "{{ phase == 3 }}",
+          "detail": "Writes inside a transaction and returns the result."
+        }
+      ]
+    },
+    {
+      "type": "callout",
+      "when": "{{ phase == 3 }}",
+      "tone": "success",
+      "text": "Done. The response returns along the same path."
+    }
+  ],
+  "links": [
+    { "from": "client", "to": "gateway", "animated": true },
+    { "from": "gateway", "to": "service", "animated": true },
+    { "from": "service", "to": "database", "animated": true }
+  ]
+}

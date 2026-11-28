@@ -1,0 +1,85 @@
+{
+  "title": "New deployment",
+  "subtitle": "a small form that talks back",
+  "icon": "server",
+  "state": { "environment": "staging", "region": "us-east", "replicas": 2 },
+  "blocks": [
+    {
+      "type": "columns",
+      "columns": [
+        [
+          {
+            "type": "choice",
+            "id": "environment",
+            "label": "Environment",
+            "options": ["dev", "staging", "prod"],
+            "variant": "radio"
+          },
+          {
+            "type": "choice",
+            "id": "region",
+            "label": "Region",
+            "options": [
+              { "value": "us-east", "label": "US East" },
+              { "value": "eu-west", "label": "EU West" },
+              { "value": "apac", "label": "Asia Pacific" }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "input",
+            "id": "service",
+            "label": "Service name",
+            "placeholder": "billing-api",
+            "value": "billing-api"
+          },
+          { "type": "slider", "id": "replicas", "label": "Replicas", "min": 1, "max": 8 },
+          { "type": "toggle", "id": "monitoring", "label": "Enable monitoring", "value": true }
+        ]
+      ]
+    },
+    {
+      "type": "input",
+      "id": "owner",
+      "label": "Owner",
+      "placeholder": "team or email",
+      "value": "platform"
+    },
+    {
+      "type": "input",
+      "id": "notes",
+      "label": "Release notes",
+      "multiline": true,
+      "rows": 4,
+      "placeholder": "What is changing?"
+    },
+    {
+      "type": "kv",
+      "cols": 3,
+      "items": [
+        { "k": "Target", "v": "{{ environment }} · {{ region }}", "mono": true },
+        { "k": "Capacity", "v": "{{ replicas }} replicas", "mono": true },
+        { "k": "Monitoring", "v": "{{ monitoring ? 'enabled' : 'disabled' }}" }
+      ]
+    },
+    {
+      "type": "actions",
+      "align": "end",
+      "items": [
+        { "label": "Clear note", "set": { "notes": "" } },
+        {
+          "label": "Review in composer",
+          "draft": "Please review this deployment: {{ service }} to {{ environment }}/{{ region}}, {{ replicas }} replicas. {{ notes }}"
+        },
+        {
+          "label": "Submit plan",
+          "primary": true,
+          "disabled": "{{ len(trim(notes)) < 3 }}",
+          "hint": "Add a short release note first",
+          "send": "Deploy {{ service }} to {{ environment }}/{{ region }} with {{ replicas }} replicas, monitoring {{ monitoring ? 'on' : 'off' }}. Owner: {{ owner }}. Notes: {{ notes }}"
+        }
+      ]
+    }
+  ]
+}

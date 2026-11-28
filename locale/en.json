@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DrawBoard",
+    "description": "Lets the agent draw interactive boards in the chat: tabbed layouts, clickable architecture cards with detail panels, animated diagrams, dashboards, live-formula calculators and buttons that message the agent back."
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "title": "Typo",
+  "blocks": [
+    { "type": "card", "title": "ok" },
+    { "type": "grph", "nodes": [] }
+  ]
+}

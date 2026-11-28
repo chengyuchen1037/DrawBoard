@@ -1,0 +1,11 @@
+{
+  "title": "Bad child",
+  "tabs": [
+    {
+      "label": "A",
+      "blocks": [
+        { "type": "stack", "children": [{ "type": "text", "text": "fine" }, "just a string"] }
+      ]
+    }
+  ]
+}

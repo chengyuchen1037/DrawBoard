@@ -1,0 +1,80 @@
+{
+  "title": "Layout gallery",
+  "blocks": [
+    { "type": "heading", "text": "Stack, row, grid, columns", "level": 1, "icon": "box" },
+    {
+      "type": "row",
+      "gap": "lg",
+      "align": "center",
+      "justify": "between",
+      "children": [
+        {
+          "type": "card",
+          "id": "r1",
+          "title": "Row child A",
+          "grow": 2,
+          "text": "grows twice as much"
+        },
+        { "type": "card", "id": "r2", "title": "Row child B", "grow": 1, "tone": "purple" },
+        { "type": "text", "text": "A plain text block in a row.", "muted": true, "grow": 0 }
+      ]
+    },
+    {
+      "type": "grid",
+      "cols": 3,
+      "gap": "sm",
+      "children": [
+        { "type": "card", "id": "g1", "title": "Cell 1", "tone": "blue" },
+        { "type": "card", "id": "g2", "title": "Cell 2 (span 2)", "span": 2, "tone": "green" },
+        { "type": "card", "id": "g3", "title": "Cell 3", "tone": "amber" },
+        { "type": "card", "id": "g4", "title": "Cell 4", "tone": "red" },
+        { "type": "card", "id": "g5", "title": "Cell 5", "tone": "pink" }
+      ]
+    },
+    {
+      "type": "grid",
+      "cols": "auto",
+      "min": 160,
+      "children": [
+        { "type": "stats", "items": [{ "label": "Auto", "value": "grid" }] },
+        { "type": "stats", "items": [{ "label": "Min width", "value": 160, "unit": "px" }] }
+      ]
+    },
+    {
+      "type": "columns",
+      "gap": "md",
+      "weights": [2, 1],
+      "columns": [
+        [
+          {
+            "type": "stack",
+            "gap": "sm",
+            "align": "stretch",
+            "children": [
+              { "type": "heading", "text": "Left column", "level": 3 },
+              { "type": "text", "text": "Stacks arrange children **vertically**." },
+              { "type": "divider", "label": "then" },
+              { "type": "text", "text": "Dividers can carry a label." }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "card",
+            "id": "outer",
+            "title": "Outer card",
+            "children": [
+              {
+                "type": "card",
+                "id": "inner",
+                "title": "Inner card",
+                "compact": true,
+                "badge": "nested"
+              }
+            ]
+          }
+        ]
+      ]
+    }
+  ]
+}

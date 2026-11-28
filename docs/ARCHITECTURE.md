@@ -15,7 +15,7 @@ Read [SPEC.md](./SPEC.md) first — it defines the board language this document 
                                                                     3. inline     (expand a folded tool row)
 ```
 
-- **Single source of truth = the session log.** The tool call's arguments *are* the board.
+- **Single source of truth = the session log.** The tool call's arguments _are_ the board.
   Nothing extra is persisted; reload, fork and export replay identically.
 - **Two halves, one shared core.** `src/shared` is pure, dependency-free ESM used by the Host
   directly and bundled into the Client by esbuild. Validation therefore can never drift
@@ -28,12 +28,13 @@ Read [SPEC.md](./SPEC.md) first — it defines the board language this document 
 ```
 index.js                      Host entry (re-exports src/host/plugin.js)         [lead]
 src/shared/                   pure logic, no DOM, no React, no Node-only APIs
-  limits.js                   LIMITS, TONES, TONE_ALIASES, ICON_NAMES            [shared]
-  expr.js                     expression engine                                   [shared]
-  markdown.js                 rich-text parser                                    [shared]
-  normalize.js                validation + normalization                          [shared]
-  layout.js                   layered graph layout + edge routing                 [shared]
-  types.js                    JSDoc typedefs of the normalized model              [shared]
+  limits.js                   LIMITS, ENUMS, TONES, ICON_NAMES, patterns          [lead — done]
+  expr.js                     expression engine                                   [shared-engine]
+  markdown.js                 rich-text parser                                    [shared-engine]
+  normalize.js                validation + normalization                          [shared-schema]
+  layout.js                   layered graph layout + edge routing                 [shared-engine]
+  walk.js                     walkBlocks(), collectSelectables()                  [shared-schema]
+  types.js                    JSDoc typedefs of the normalized model              [shared-schema]
 src/host/                     Host plugin: tool, skill, config                    [lead]
 src/client/
   index.js                    module entry: { inject, apply(ctx) }                [lead]
@@ -71,15 +72,28 @@ All shared modules are plain ESM, `"type": "module"`, zero imports from outside 
 no `process`/`window`/`document`/`require`. They must work in Node ≥ 20 and in the browser bundle.
 
 ### 3.1 `limits.js`
+
 ```js
-export const LIMITS   // every numeric/count limit used by normalize (see SPEC §10 and per-field maxima)
-export const TONES = ['neutral','brand','blue','teal','green','amber','orange','red','pink','purple']
-export const TONE_ALIASES   // { ok:'green', warn:'amber', error:'red', danger:'red', info:'blue', muted:'neutral', accent:'@accent' }
-export const ICON_NAMES     // string[] from SPEC §2
-export const BLOCK_TYPES    // every block type string
+export const LIMITS // every numeric/count limit used by normalize (see SPEC §10 and per-field maxima)
+export const TONES = [
+  'neutral',
+  'brand',
+  'blue',
+  'teal',
+  'green',
+  'amber',
+  'orange',
+  'red',
+  'pink',
+  'purple',
+]
+export const TONE_ALIASES // { ok:'green', warn:'amber', error:'red', danger:'red', info:'blue', muted:'neutral', accent:'@accent' }
+export const ICON_NAMES // string[] from SPEC §2
+export const BLOCK_TYPES // every block type string
 ```
 
 ### 3.2 `expr.js`
+
 ```js
 compile(source: string) → { ok:true, ast, identifiers: string[] } | { ok:false, error: string }   // cached (LRU ≥ 500)
 evaluate(source: string, scope: object) → any            // NEVER throws; undefined on any error
@@ -94,11 +108,13 @@ resolveNumber(v: any, scope, fallback=0) → number        // finite number or f
 checkTemplate(template: string) → { errors: string[], identifiers: string[] }   // syntax errors + referenced identifiers, for the validator
 FUNCTIONS: Record<string, Function>                      // the whitelist from SPEC §8 (exported for tests/docs)
 ```
+
 Security: hand-written tokenizer + Pratt parser + AST interpreter. No `eval`, no `Function`, no
 property access, prototype-less scopes (`Object.create(null)` copy), builtin names cannot be shadowed
 into code execution. Limits: 400 chars, 200 nodes, depth 24, string results ≤ 10 000 chars.
 
 ### 3.3 `markdown.js`
+
 ```js
 parseBlocks(text: string) → MdBlock[]    // {type:'p',children:MdInline[]} | {type:'h',level,children} | {type:'ul'|'ol',items:MdInline[][]}
                                          // | {type:'code',lang,text} | {type:'quote',children:MdBlock[]} | {type:'hr'}
@@ -106,9 +122,11 @@ parseInline(text: string) → MdInline[]   // {t:'text',v} | {t:'b'|'i'|'s',c:Md
 plainText(text: string) → string         // markdown stripped (tooltips, aria-labels, copy)
 safeUrl(href: string) → string | null    // http/https/mailto only
 ```
+
 Never produces HTML strings. Input length is clipped to 20 000 chars.
 
 ### 3.4 `normalize.js`
+
 ```js
 normalizeBoard(raw: unknown, options?: {
   allowHtml?: boolean            // default true
@@ -119,10 +137,26 @@ formatIssues(issues: Issue[], max = 12) → string          // multi-line, error
 Issue = { level: 'error'|'warn', path: string, message: string, hint?: string }
 Stats = { tabs, blocks, nodes, edges, links, actions, controls, bytes, byType: Record<string, number> }
 ```
+
 `raw` may be an object or a JSON string (parsed defensively). Never throws. `board === null` iff
 any `error` issue. Idempotent: `normalizeBoard(normalizeBoard(x).board).board` deep-equals the first result.
 
+### 3.4b `walk.js`
+
+```js
+walkBlocks(board: Board, visit: (block, info: { tab: Tab, parent: Block|null, path: string, depth: number }) => void | false): void
+  // depth-first over every block of every tab, including blocks nested in card.children, columns, rows, stacks, grids and
+  // detail.blocks (info.parent = the owning block). Returning false skips that block's descendants.
+collectSelectables(board: Board) → Map<string, { id: string, tabId: string, kind: 'card'|'list'|'table'|'chips'|'steps'|'node',
+                                                 title: string, detail: Detail, tone?: Tone, mono?: boolean }>
+  // every item that carries a `detail` (card, list item, table row, chips item, steps item, diagram node), keyed by id.
+```
+
+In the normalized model every selectable item has a unique `id` (explicit or auto-assigned) —
+auto ids never collide with block ids; items **without** `detail` keep only an id they were given explicitly.
+
 ### 3.5 `layout.js`
+
 ```js
 layoutDiagram(diagram: NormalizedDiagramBlock, options?: {
   measure?: (text: string, fontSize: number, bold?: boolean) => number   // default: width estimator (CJK ≈ 1em, latin ≈ 0.56em)
@@ -134,37 +168,41 @@ layoutDiagram(diagram: NormalizedDiagramBlock, options?: {
            start: {x,y,angle}, end: {x,y,angle}, style, animated, arrow, tone }[]
 }
 ```
+
 Deterministic (same input → same output), no randomness, O(n·e) friendly for 60 nodes / 150 edges,
 handles cycles (DFS back-edge reversal for ranking only), self-loops, parallel edges, disconnected components, one node.
 
 ## 4. Client contracts (`src/client/board`)
 
 ### 4.1 `useBoard()` — what every block component may rely on
+
 ```js
 const b = useBoard()
-b.board           // normalized Board
-b.tabId           // active tab id            b.setTab(id)
-b.vars            // current variable values  b.setVar(id, value)   b.setVars(patch)
-b.scope           // vars + { selected, tab, tabIndex } — what expressions see
-b.text(v)         // → string   interpolate then formatValue (v may be undefined → '')
-b.value(v)        // → any      typed interpolation (single {{ }} keeps its type)
-b.bool(v, fb)     // → boolean  b.num(v, fb) → number
-b.selected        // id of the selected item in the active tab, '' if none
-b.isSelected(id)  // boolean    b.toggleSelect(id)   b.select(id|null)
-b.send(text)      // → Promise<{ ok: boolean, error?: string }>   send as the user's next message
-b.draft(text)     // put text in the composer          b.canSend: boolean
-b.reset()         // restore initial vars/selection/tab
-b.t(key, params)  // localized chrome strings (see src/client/chat/locale.js)
-b.motion          // boolean: animations allowed (board.animate && !prefers-reduced-motion)
-b.scheme          // 'light' | 'dark'
-b.allowHtml       // boolean
-b.variant         // 'live' | 'pinned' | 'inline'
+b.board // normalized Board
+b.tabId // active tab id            b.setTab(id)
+b.vars // current variable values  b.setVar(id, value)   b.setVars(patch)
+b.scope // vars + { selected, tab, tabIndex } — what expressions see
+b.text(v) // → string   interpolate then formatValue (v may be undefined → '')
+b.value(v) // → any      typed interpolation (single {{ }} keeps its type)
+b.bool(v, fb) // → boolean  b.num(v, fb) → number
+b.selected // id of the selected item in the active tab, '' if none
+b.isSelected(id) // boolean    b.toggleSelect(id)   b.select(id|null)
+b.send(text) // → Promise<{ ok: boolean, error?: string }>   send as the user's next message
+b.draft(text) // put text in the composer          b.canSend: boolean
+b.reset() // restore initial vars/selection/tab
+b.t(key, params) // localized chrome strings (see src/client/chat/locale.js)
+b.motion // boolean: animations allowed (board.animate && !prefers-reduced-motion)
+b.scheme // 'light' | 'dark'
+b.allowHtml // boolean
+b.variant // 'live' | 'pinned' | 'inline'
 ```
+
 The provider pre-scans the normalized board and indexes every detail-capable item
 (`card`, `list` items, `table` rows, `chips` items, `steps` items, `diagram` nodes) by id,
 so blocks only call `toggleSelect(id)` / `isSelected(id)`; the detail panel reads the index.
 
 `BoardProvider` props: `{ board, host, variant, children }` where
+
 ```js
 host = {
   sendPrompt(text: string): Promise<{ ok: boolean, error?: string }>,
@@ -174,9 +212,11 @@ host = {
   canSend?: boolean,
 }
 ```
+
 Tests pass a fake host. The real host object is built in `src/client/chat/host.js` (lead).
 
 ### 4.2 Rendering rules
+
 - `registry.js` exports `BLOCKS` (type → component) and `RenderBlock({ block })`. `RenderBlock` handles
   `when`, wraps each block in `<div class="dbd-block" data-dbd-id data-dbd-type>` (needed by the links overlay
   and tests), isolates failures with an error boundary (a crashing block shows a small inline notice, never blanks the board).
@@ -188,21 +228,25 @@ Tests pass a fake host. The real host object is built in `src/client/chat/host.j
 - Do not import anything except `react` (and `react-dom` for portals if truly needed) in `src/client`. No Harness packages.
 
 ### 4.3 Styling
+
 - All CSS lives in JS template strings exported from `src/client/styles/*.js` and injected once as a `<style data-plugin="dsh-drawboard">`.
 - Class prefix `dbd-`. Tokens on `.dbd-root`:
   ```css
-  --dbd-bg:     var(--dsw-alias-bg-layer-1, Canvas);
-  --dbd-bg2:    var(--dsw-alias-bg-layer-2, color-mix(in srgb, CanvasText 4%, Canvas));
-  --dbd-fg:     var(--dsw-alias-label-primary, CanvasText);
-  --dbd-fg2:    var(--dsw-alias-label-secondary, color-mix(in srgb, CanvasText 60%, Canvas));
-  --dbd-line:   var(--dsw-alias-border-l1, color-mix(in srgb, CanvasText 12%, Canvas));
-  --dbd-line2:  var(--dsw-alias-border-l2, color-mix(in srgb, CanvasText 22%, Canvas));
+  --dbd-bg: var(--dsw-alias-bg-layer-1, Canvas);
+  --dbd-bg2: var(--dsw-alias-bg-layer-2, color-mix(in srgb, CanvasText 4%, Canvas));
+  --dbd-fg: var(--dsw-alias-label-primary, CanvasText);
+  --dbd-fg2: var(--dsw-alias-label-secondary, color-mix(in srgb, CanvasText 60%, Canvas));
+  --dbd-line: var(--dsw-alias-border-l1, color-mix(in srgb, CanvasText 12%, Canvas));
+  --dbd-line2: var(--dsw-alias-border-l2, color-mix(in srgb, CanvasText 22%, Canvas));
   --dbd-accent: var(--dsw-alias-brand-primary, #d97757);
-  --dbd-ok:     var(--dsw-alias-state-success-primary, #2f9e62);
-  --dbd-warn:   var(--dsw-alias-state-warn-primary, #d99a2b);
-  --dbd-err:    var(--dsw-alias-state-error-primary, #d4495a);
-  --dbd-radius: 10px;  --dbd-gap-sm: 6px;  --dbd-gap-md: 12px;  --dbd-gap-lg: 20px;
-  --dbd-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --dbd-ok: var(--dsw-alias-state-success-primary, #2f9e62);
+  --dbd-warn: var(--dsw-alias-state-warn-primary, #d99a2b);
+  --dbd-err: var(--dsw-alias-state-error-primary, #d4495a);
+  --dbd-radius: 10px;
+  --dbd-gap-sm: 6px;
+  --dbd-gap-md: 12px;
+  --dbd-gap-lg: 20px;
+  --dbd-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   ```
   Only theme tokens (`--dsw-alias-*`) may be referenced from the host; literal colours exist only for the
   fixed artwork tones (blue/teal/pink/purple/orange) and are always blended with `color-mix(in srgb, <tone> N%, var(--dbd-bg))`.
@@ -238,7 +282,8 @@ Three registrations in `apply(ctx)`:
    collects `draw_board` calls/results into `turn.data.get('drawboard')` for (2).
 
 User → agent traffic goes through the Client conversation service (`sendSession`, with a local echo)
-or `inputActions.setDraft`; the board itself only talks to the `host` object of §4.1.
+or `inputActions.insertText` at the captured caret (falling back to `setDraft`); the board itself only
+talks to the `host` object of §4.1.
 
 ## 7. `html` block bridge protocol
 
@@ -247,10 +292,13 @@ Parent → frame (`window.postMessage(msg, '*')`; the frame has an opaque origin
 
 Frame → parent (validated: `event.source === iframe.contentWindow`, `msg.drawboard === 1`, known `type`, size caps):
 `{ drawboard: 1, type: 'resize', height }`, `{ drawboard: 1, type: 'send', text }`,
-`{ drawboard: 1, type: 'draft', text }`, `{ drawboard: 1, type: 'ready' }`.
+`{ drawboard: 1, type: 'draft', text }`, `{ drawboard: 1, type: 'ready' }`, and
+`{ drawboard: 1, type: 'open', url }` for user-confirmed external links.
 
 `send` never submits directly: the parent shows an inline confirmation bar under the frame
-(Send / Edit / Dismiss). Rate limits: 1 request / 800 ms, ≤ 20 per frame lifetime, text ≤ 2000 chars.
+(Send / Edit / Dismiss). `open` likewise requires a click on a host-rendered Open link button and
+uses `noopener,noreferrer`. Rate limits: 1 request / 800 ms, ≤ 20 per frame lifetime, text ≤ 2000 chars.
+A second frame `load` is treated as navigation/reload and replaces the widget with a notice.
 
 ## 8. Testing & quality bar
 

@@ -1,0 +1,130 @@
+{
+  "id": "capacity",
+  "title": "Capacity calculator",
+  "icon": "cpu",
+  "state": { "replicas": 4, "cpu": 2, "env": "prod", "ha": true, "budget": 500 },
+  "blocks": [
+    {
+      "type": "row",
+      "children": [
+        {
+          "type": "stack",
+          "children": [
+            {
+              "type": "slider",
+              "id": "replicas",
+              "label": "Replicas",
+              "min": 1,
+              "max": 20,
+              "step": 1,
+              "marks": [1, 10, 20]
+            },
+            {
+              "type": "slider",
+              "id": "cpu",
+              "label": "vCPU per replica",
+              "min": 0.5,
+              "max": 8,
+              "step": 0.5,
+              "unit": "vCPU",
+              "format": "fixed1"
+            },
+            {
+              "type": "slider",
+              "id": "load",
+              "label": "Load",
+              "min": 0,
+              "max": 100,
+              "value": 60,
+              "format": "percent",
+              "hint": "share of peak traffic"
+            },
+            {
+              "type": "toggle",
+              "id": "ha",
+              "label": "High availability",
+              "hint": "adds a standby zone"
+            },
+            {
+              "type": "choice",
+              "id": "env",
+              "label": "Environment",
+              "options": [
+                "dev",
+                "stage",
+                { "value": "prod", "label": "Production", "hint": "billed" }
+              ]
+            },
+            {
+              "type": "input",
+              "id": "budget",
+              "label": "Monthly budget",
+              "kind": "number",
+              "placeholder": "USD"
+            }
+          ]
+        },
+        {
+          "type": "stack",
+          "children": [
+            {
+              "type": "stats",
+              "items": [
+                { "label": "Total vCPU", "value": "{{ replicas * cpu }}" },
+                {
+                  "label": "Cost / month",
+                  "value": "{{ replicas * cpu * 31 * (ha ? 1.5 : 1) }}",
+                  "unit": "USD",
+                  "delta": "{{ replicas * cpu * 31 > budget ? '+over' : '-ok' }}"
+                },
+                { "label": "Headroom", "value": "{{ pct(1 - load / 100, 0) }}" }
+              ]
+            },
+            {
+              "type": "progress",
+              "label": "Budget used",
+              "value": "{{ replicas * cpu * 31 / budget * 100 }}",
+              "tone": "brand"
+            },
+            {
+              "type": "chart",
+              "kind": "bar",
+              "title": "vCPU by tier",
+              "labels": ["web", "worker", "db"],
+              "series": [
+                {
+                  "name": "vCPU",
+                  "data": ["{{ replicas * cpu }}", "{{ cpu * 2 }}", 4],
+                  "tone": "blue"
+                }
+              ]
+            },
+            {
+              "type": "callout",
+              "tone": "warn",
+              "when": "{{ env == 'prod' && replicas < 3 }}",
+              "text": "Production needs at least **3** replicas."
+            },
+            {
+              "type": "text",
+              "text": "{{ replicas }} × {{ cpu }} vCPU on {{ upper(env) }}{{ ha ? ' (HA)' : '' }}",
+              "mono": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "align": "end",
+      "items": [
+        {
+          "label": "Use this size",
+          "primary": true,
+          "send": "Provision {{ replicas }} replicas of {{ cpu }} vCPU in {{ env }}."
+        },
+        { "label": "Reset", "set": { "replicas": 4, "cpu": 2, "ha": true }, "tone": "neutral" }
+      ]
+    }
+  ]
+}
