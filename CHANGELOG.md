@@ -21,4 +21,4 @@ All notable changes to DrawBoard are documented here. The format follows
 - Dependency-free preview/screenshot tool using the real renderer and a local Chromium-based browser.
 - Unit, integration, security, hostile-input and production-bundle tests; CI for Node 20/22 on Linux and Windows.
 
-[0.1.0]: https://github.com/hairen-org/DrawBoard/releases/tag/v0.1.0
+[0.1.0]: https://github.com/chengyuchen1037/DrawBoard/releases/tag/v0.1.0

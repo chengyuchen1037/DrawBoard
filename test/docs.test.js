@@ -2,7 +2,15 @@ import { existsSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { formatIssues, normalizeBoard } from '../src/shared/normalize.js'
 
-const files = ['../README.md', '../README.zh-CN.md', '../docs/GUIDE.md'].map(
+const files = [
+  '../README.md',
+  '../README.en.md',
+  '../docs/DETAIL.zh.md',
+  '../docs/DETAIL.md',
+  '../docs/GUIDE.md',
+].map((path) => new URL(path, import.meta.url))
+
+const detailFiles = ['../docs/DETAIL.zh.md', '../docs/DETAIL.md'].map(
   (path) => new URL(path, import.meta.url),
 )
 
@@ -33,7 +41,7 @@ describe('documentation examples', () => {
   it.each(files.map((url) => [url.pathname.split('/').pop(), url]))(
     '%s has only valid, clean boards',
     (_name, url) => {
-      if (!existsSync(url)) return
+      expect(existsSync(url)).toBe(true)
       const examples = boardExamples(readFileSync(url, 'utf8'))
       for (const [index, spec] of examples.entries()) {
         const { board, issues } = normalizeBoard(spec)
@@ -42,4 +50,29 @@ describe('documentation examples', () => {
       }
     },
   )
+
+  it.each(detailFiles.map((url) => [url.pathname.split('/').pop(), url]))(
+    '%s is pure Markdown compatible with DSH DetailDocument (no raw HTML, valid local images)',
+    (_name, url) => {
+      const raw = readFileSync(url, 'utf8')
+      const stripped = raw.replace(/```[\s\S]*?```/g, '').replace(/`[^`]*`/g, '')
+      expect(stripped).not.toMatch(/<\/?[a-zA-Z][^>]*>/)
+      for (const match of raw.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)) {
+        const imgUrl = new URL(match[1], url)
+        expect(existsSync(imgUrl), `missing detail image: ${match[1]}`).toBe(true)
+      }
+    },
+  )
+
+  it('locale/*.json meta.detail points to existing Markdown files', () => {
+    for (const lang of ['zh', 'en']) {
+      const locale = JSON.parse(
+        readFileSync(new URL(`../locale/${lang}.json`, import.meta.url), 'utf8'),
+      )
+      expect(typeof locale.meta?.title).toBe('string')
+      expect(typeof locale.meta?.description).toBe('string')
+      expect(locale.meta?.detail).toMatch(/^docs\/DETAIL(\.zh)?\.md$/)
+      expect(existsSync(new URL(`../${locale.meta.detail}`, import.meta.url))).toBe(true)
+    }
+  })
 })

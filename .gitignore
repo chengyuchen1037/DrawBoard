@@ -1,25 +1,64 @@
-# dependencies
+# ---- Dependencies & build output ----
 node_modules/
-
-# test & build scratch
+dist/
+lib/
+build/
 coverage/
 .vitest-cache/
 *.tsbuildinfo
-tmp/
-.tmp/
+.turbo/
+.cache/
+*.tgz
 
-# logs & OS noise
+# ---- Local dev environment / machine-specific (NEVER commit) ----
+.env
+.env.*
+!.env.example
+*.local
+*.local.*
+.local/
+local/
+.dev/
+dev-home/
+.dsh/
+.dsh-*/
+.dsh-secrets
+.dsh-tui/
+*.secret
+*.secrets
+secrets/
+credentials*
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Local dsh profiles / configs pointing at absolute paths
+dsh.local.yml
+dsh.local.yaml
+*.profile.local.*
+config.local.*
+
+# Session logs, transcripts, traces produced during manual testing
 *.log
 npm-debug.log*
+logs/
+sessions/
+transcripts/
+traces/
+*.jsonl
+*.zstd
+tmp/
+.tmp/
+temp/
+scratch/
+shots/
+
+# ---- Editors / OS ----
+.vscode/*
+!.vscode/extensions.json
+.idea/
+*.swp
 .DS_Store
 Thumbs.db
 desktop.ini
-
-# editors
-.idea/
-.vscode/*
-!.vscode/extensions.json
-
-# local env
-.env
-.env.*

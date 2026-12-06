@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 452" width="960" height="452" role="img" aria-label="DrawBoard 模块体系、表达式引擎与安全边界">
+  <rect x="0.75" y="0.75" width="958.5" height="450.5" rx="16" fill="#FAF9F6" stroke="#E8E4DC" stroke-width="1.5"/>
+
+  <text x="28" y="34" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="16" font-weight="700" fill="#1F1E1D">版块组件体系、响应式公式与安全边界</text>
+  <text x="28" y="55" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#6B6660">7 大组件族系共 25 种声明式模块，搭配零副作用表达式求值器与 8 层不可信输入防护</text>
+
+  <!-- Left Panel: Block Taxonomy -->
+  <rect x="28" y="72" width="556" height="360" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="42" y="94" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#1F1E1D">声明式模块目录（7 类 · 25 种）</text>
+  
+  <rect x="40" y="104" width="532" height="40" rx="8" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="52" y="120.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.4" font-weight="700" fill="#1F1E1D">布局 Layout</text>
+  <text x="560" y="120.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.1" font-weight="600" fill="#B85C3E">columns · row · stack · grid</text>
+  <text x="52" y="136.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">独立多列流、自适应网格与响应式容器折叠</text>
+
+  <rect x="40" y="150" width="532" height="40" rx="8" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="52" y="166.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.4" font-weight="700" fill="#1F1E1D">结构 Structure</text>
+  <text x="560" y="166.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.1" font-weight="600" fill="#B85C3E">card · steps · divider</text>
+  <text x="52" y="182.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">嵌套可选卡片、底部/侧栏/内联详情面板与步骤条</text>
+
+  <rect x="40" y="196" width="532" height="40" rx="8" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="52" y="212.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.4" font-weight="700" fill="#1F1E1D">内容 Content</text>
+  <text x="560" y="212.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.1" font-weight="600" fill="#B85C3E">text · heading · kv · list · table · code · chips · callout</text>
+  <text x="52" y="228.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">可排序表格、键值矩阵、安全富文本与状态标签</text>
+
+  <rect x="40" y="242" width="532" height="40" rx="8" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="52" y="258.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.4" font-weight="700" fill="#1F1E1D">数据图表 Data</text>
+  <text x="560" y="258.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.1" font-weight="600" fill="#B85C3E">stats · progress · chart</text>
+  <text x="52" y="274.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">指标卡、迷你趋势线、进度环与 6 类主题化图表</text>
+
+  <rect x="40" y="288" width="532" height="40" rx="8" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="52" y="304.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.4" font-weight="700" fill="#1F1E1D">自动图 Diagram</text>
+  <text x="560" y="304.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.1" font-weight="600" fill="#B85C3E">diagram · links</text>
+  <text x="52" y="320.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">无需手写坐标：4 种流向、6 种节点形状、环路与动态边</text>
+
+  <rect x="40" y="334" width="532" height="40" rx="8" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="52" y="350.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.4" font-weight="700" fill="#1F1E1D">交互控件 Controls</text>
+  <text x="560" y="350.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.1" font-weight="600" fill="#B85C3E">slider · toggle · choice · input · player</text>
+  <text x="52" y="366.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">驱动实时公式重算与分步高亮动画播放控制</text>
+
+  <rect x="40" y="380" width="532" height="40" rx="8" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="52" y="396.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.4" font-weight="700" fill="#1F1E1D">双向与扩展 UI</text>
+  <text x="560" y="396.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.1" font-weight="600" fill="#B85C3E">actions · html</text>
+  <text x="52" y="412.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">发送消息/草稿回传智能体，或挂载沙箱 Canvas 组件</text>
+
+  <!-- Right Top Panel: Expression Engine -->
+  <rect x="598" y="72" width="334" height="152" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="612" y="94" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#1F1E1D">{{ expr }} 响应式公式引擎</text>
+  <text x="612" y="111" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" fill="#6B6660">手写分词与 Pratt 解析器 · 无 eval / 属性访问</text>
+  <rect x="612" y="121" width="306" height="46" rx="8" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="622" y="139" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.6" font-weight="600" fill="#B85C3E">{{ fixed(rps / replicas, 1) }} rps/实例</text>
+  <text x="622" y="157" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.6" font-weight="600" fill="#2E6F65">{{ env == 'prod' ? replicas * 42 : 0 }} $/月</text>
+  <text x="612" y="186" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.4" fill="#6B6660">支持算术、比较、三元与 28 个数学/格式化白名单函数；</text>
+  <text x="612" y="203" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.4" fill="#6B6660">独立表达式保留原始布尔/数值类型，混排自动格式化。</text>
+
+  <!-- Right Bottom Panel: Security Model -->
+  <rect x="598" y="234" width="334" height="198" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="612" y="255" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.2" font-weight="700" fill="#1F1E1D">不可信模型输出防护（Defense in Depth）</text>
+  
+  <rect x="610" y="264" width="310" height="35" rx="7" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="620" y="278.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#1F1E1D">JSON 与体积配额</text>
+  <text x="620" y="292.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.2" fill="#6B6660">默认上限 256 KB / 600 模块，防深层嵌套拒绝服务</text>
+
+  <rect x="610" y="304" width="310" height="35" rx="7" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="620" y="318.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#1F1E1D">纯 React 元素渲染</text>
+  <text x="620" y="332.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.2" fill="#6B6660">严禁 dangerouslySetInnerHTML，原始 HTML 仅作纯文本</text>
+
+  <rect x="610" y="344" width="310" height="35" rx="7" fill="#FDF6F2" stroke="#F0D5C8"/>
+  <text x="620" y="358.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#B85C3E">不透明源 CSP 沙箱</text>
+  <text x="620" y="372.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.2" fill="#6B6660">自定义 html 禁用网络（connect-src 'none'）、表单与子框架</text>
+
+  <rect x="610" y="384" width="310" height="35" rx="7" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="620" y="398.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#1F1E1D">宿主侧显式确认</text>
+  <text x="620" y="412.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.2" fill="#6B6660">组件发起的对话发送与外部链接打开均须用户二次点击确认</text>
+</svg>

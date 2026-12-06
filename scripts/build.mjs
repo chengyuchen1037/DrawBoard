@@ -5,13 +5,13 @@
 //   window.__ModuleLoader__.load({ id, factory(require) { …; return { inject, apply } } })
 //
 // React comes from the host's module table (`require('react')`), so it is
-// never bundled. Output is intentionally NOT minified: the artifact is
-// committed, reviewed and diffed like source.
+// never bundled. Output is intentionally NOT minified so packaged builds remain
+// readable and inspectable.
 //
 // Usage:
 //   node scripts/build.mjs           build once
 //   node scripts/build.mjs --watch   rebuild on change
-//   node scripts/build.mjs --check   fail if dist/client.js is out of date (CI)
+//   node scripts/build.mjs --check   fail if dist/client.js is out of date
 
 import { build, context } from 'esbuild'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
@@ -84,7 +84,7 @@ async function emit(result) {
   if (check) {
     const current = existsSync(outFile) ? await readFile(outFile, 'utf8') : ''
     if (current !== wrapped) {
-      console.error('dist/client.js is out of date. Run `npm run build` and commit the result.')
+      console.error('dist/client.js is out of date. Run `npm run build` to regenerate it.')
       process.exit(1)
     }
     console.log('dist/client.js is up to date.')

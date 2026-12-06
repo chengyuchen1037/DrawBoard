@@ -23,48 +23,47 @@ Read [SPEC.md](./SPEC.md) first — it defines the board language this document 
 - **No network, no secrets, no eval.** Boards are data. The only executable surface is the
   `html` block inside a sandboxed iframe (opaque origin, CSP `connect-src 'none'`, host-side confirmation for sends).
 
-## 2. Repository map & ownership
+## 2. Repository map
 
 ```
-index.js                      Host entry (re-exports src/host/plugin.js)         [lead]
+index.js                      Host entry (re-exports src/host/plugin.js)
 src/shared/                   pure logic, no DOM, no React, no Node-only APIs
-  limits.js                   LIMITS, ENUMS, TONES, ICON_NAMES, patterns          [lead — done]
-  expr.js                     expression engine                                   [shared-engine]
-  markdown.js                 rich-text parser                                    [shared-engine]
-  normalize.js                validation + normalization                          [shared-schema]
-  layout.js                   layered graph layout + edge routing                 [shared-engine]
-  walk.js                     walkBlocks(), collectSelectables()                  [shared-schema]
-  types.js                    JSDoc typedefs of the normalized model              [shared-schema]
-src/host/                     Host plugin: tool, skill, config                    [lead]
+  limits.js                   LIMITS, ENUMS, TONES, ICON_NAMES, patterns
+  expr.js                     expression engine
+  markdown.js                 rich-text parser
+  normalize.js                validation + normalization
+  layout.js                   layered graph layout + edge routing
+  walk.js                     walkBlocks(), collectSelectables()
+  types.js                    JSDoc typedefs of the normalized model
+src/host/                     Host plugin: tool, skill, config, public-config route
 src/client/
-  index.js                    module entry: { inject, apply(ctx) }                [lead]
-  jsx.js                      classic-JSX factory (injected by the bundler)       [lead]
-  chat/                       toolview, turn tail, event definition, host glue    [lead]
-  styles/index.js             concatenates the stylesheets below                  [lead]
-  styles/base.js              tokens, tones, board chrome, cards, text blocks     [renderer-core]
-  styles/extras.js            charts, diagram, controls, html frame               [renderer-extras]
-  board/context.js            BoardContext + useBoard()                           [renderer-core]
-  board/provider.jsx          <BoardProvider> (state, selection, send, eval)      [renderer-core]
-  board/registry.js           type → component map + <RenderBlock/>               [renderer-core]
-  board/board-root.jsx        <Board/>: header, tabs, body, detail panel, footer  [renderer-core]
-  board/links.jsx             <LinksOverlay/>                                     [renderer-core]
-  board/rich-text.jsx         markdown AST → React                                [renderer-core]
-  board/icons.jsx             named SVG icons + <Icon/>                           [renderer-core]
-  board/blocks/layout.jsx     stack, row, grid, columns                           [renderer-core]
-  board/blocks/card.jsx       card (+ detail selection)                           [renderer-core]
-  board/blocks/content.jsx    text, heading, kv, list, table, code, chips, callout, divider  [renderer-core]
-  board/blocks/metrics.jsx    stats, progress, steps                              [renderer-extras]
-  board/blocks/player.jsx     player                                              [renderer-extras]
-  board/blocks/chart.jsx      chart                                               [renderer-extras]
-  board/blocks/diagram.jsx    diagram                                             [renderer-extras]
-  board/blocks/controls.jsx   slider, toggle, choice, input, actions              [renderer-extras]
-  board/blocks/html.jsx       html (sandboxed frame) + bridge                     [renderer-extras]
-skill/SKILL.md                model-facing reference                              [docs]
-docs/, README*.md, examples/  public documentation                                [docs]
-test/                         vitest (shared/host in Node, client in jsdom)       [each owner tests their code]
+  index.js                    module entry: { inject, apply(ctx) }
+  jsx.js                      classic-JSX factory (injected by the bundler)
+  chat/                       toolview, turn tail, event definition, host glue
+  styles/index.js             concatenates the stylesheets below
+  styles/base.js              tokens, tones, board chrome, cards, text blocks
+  styles/extras.js            charts, diagram, controls, html frame
+  board/context.js            BoardContext + useBoard()
+  board/provider.jsx          <BoardProvider> (state, selection, send, eval)
+  board/registry.js           type → component map + <RenderBlock/>
+  board/board-root.jsx        <Board/>: header, tabs, body, detail panel, footer
+  board/links.jsx             <LinksOverlay/>
+  board/rich-text.jsx         markdown AST → React
+  board/icons.jsx             named SVG icons + <Icon/>
+  board/blocks/layout.jsx     stack, row, grid, columns
+  board/blocks/card.jsx       card (+ detail selection)
+  board/blocks/content.jsx    text, heading, kv, list, table, code, chips, callout, divider
+  board/blocks/metrics.jsx    stats, progress, steps
+  board/blocks/player.jsx     player
+  board/blocks/chart.jsx      chart
+  board/blocks/diagram.jsx    diagram
+  board/blocks/controls.jsx   slider, toggle, choice, input, actions
+  board/blocks/html.jsx       html (sandboxed frame) + bridge
+skill/SKILL.md                model-facing reference
+docs/, README*.md, examples/  public documentation & runnable example boards
+scripts/                      esbuild bundler, headless preview & asset generator, privacy scanner
+test/                         vitest suite (shared/host in Node, client in jsdom)
 ```
-
-Only the owner edits a file. If you need a change in a file you don't own, message its owner.
 
 ## 3. Shared module contracts (`src/shared`)
 
@@ -213,7 +212,7 @@ host = {
 }
 ```
 
-Tests pass a fake host. The real host object is built in `src/client/chat/host.js` (lead).
+Tests pass a fake host. The real host object is built in `src/client/chat/host.js`.
 
 ### 4.2 Rendering rules
 
@@ -306,6 +305,6 @@ A second frame `load` is treated as navigation/reload and replaces the widget wi
 - Every module ships tests next to the contract above (happy paths, edge cases, hostile input).
 - Fuzz-ish tests for `expr` (garbage, deep nesting, huge strings) and `normalize` (random JSON never throws).
 - No snapshot tests of large DOM trees; assert on roles, text, `data-*` attributes and behaviour.
-- `npm run build` must stay green; `npm run check:dist` guards the committed bundle.
+- `npm run check` runs the full pre-release gate (`build` + `vitest` + `prettier --check` + `privacy-scan`).
 - Code style: Prettier (`npm run format`), no semicolons, single quotes, JSDoc on exported functions.
 - Accessibility baseline: keyboard operable, visible focus, roles/labels, no colour-only meaning for status.

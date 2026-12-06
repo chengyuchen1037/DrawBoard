@@ -1,33 +1,42 @@
 {
   "name": "dsh-drawboard",
   "version": "0.1.0",
-  "private": true,
-  "description": "Interactive boards, architecture diagrams and animated UI for DeepSeek Harness: a model-callable draw_board tool with a themed, sandboxed in-chat renderer.",
+  "description": "Interactive boards, architecture diagrams, charts, calculators, and sandboxed UI for DeepSeek Harness (dsh): native draw_board tool with a themed, two-way in-chat renderer.",
+  "author": "chengyuchen1037",
   "keywords": [
+    "deepseek",
     "deepseek-harness",
     "dsh",
     "dsh-plugin",
-    "agent",
-    "diagram",
-    "architecture",
-    "interactive",
-    "visualization",
-    "generative-ui"
+    "drawboard",
+    "draw-board",
+    "generative-ui",
+    "interactive-board",
+    "architecture-diagram",
+    "flowchart",
+    "dashboard",
+    "data-visualization",
+    "ai-agent",
+    "in-chat-ui",
+    "canvas",
+    "markdown"
   ],
-  "license": "MIT",
-  "author": "hairen-org",
-  "homepage": "https://github.com/hairen-org/DrawBoard#readme",
+  "homepage": "https://github.com/chengyuchen1037/DrawBoard#readme",
+  "bugs": {
+    "url": "https://github.com/chengyuchen1037/DrawBoard/issues"
+  },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/hairen-org/DrawBoard.git"
-  },
-  "bugs": {
-    "url": "https://github.com/hairen-org/DrawBoard/issues"
+    "url": "git+https://github.com/chengyuchen1037/DrawBoard.git"
   },
   "type": "module",
+  "license": "MIT",
+  "icon": "./icon.svg",
+  "main": "./index.js",
   "exports": {
     ".": "./index.js",
     "./client": "./dist/client.js",
+    "./package.json": "./package.json",
     "./locale/*.json": "./locale/*.json",
     "./icon": "./icon.svg"
   },
@@ -37,23 +46,18 @@
     "src/host",
     "src/shared",
     "skill",
-    "locale",
+    "locale/*.json",
+    "docs",
     "icon.svg",
     "cordis.patch.yml",
+    "screenshots.json",
     "README.md",
+    "README.en.md",
     "LICENSE"
   ],
-  "scripts": {
-    "build": "node scripts/build.mjs",
-    "build:watch": "node scripts/build.mjs --watch",
-    "check:dist": "node scripts/build.mjs --check",
-    "test": "vitest run",
-    "test:watch": "vitest",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
-  },
   "engines": {
-    "node": ">=20"
+    "node": ">=22.0.0",
+    "dsh": ">=0.2.1-rc.1 <0.3.0"
   },
   "dsh": {
     "bundle": {
@@ -68,6 +72,19 @@
         "@deepseek-ai/dsh-client-ui-tool"
       ]
     }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:watch": "node scripts/build.mjs --watch",
+    "check:dist": "node scripts/build.mjs --check",
+    "assets": "node scripts/render-docs-assets.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "privacy": "node scripts/privacy-scan.mjs --all",
+    "check": "npm run build && npm test && npm run format:check && npm run privacy",
+    "prepublishOnly": "npm run check"
   },
   "devDependencies": {
     "@testing-library/dom": "^10.4.2",
