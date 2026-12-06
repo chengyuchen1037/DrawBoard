@@ -1,0 +1,100 @@
+{
+  "name": "dsh-drawboard",
+  "version": "0.1.0",
+  "description": "Interactive boards, architecture diagrams, charts, calculators, and sandboxed UI for DeepSeek Harness (dsh): native draw_board tool with a themed, two-way in-chat renderer.",
+  "author": "chengyuchen1037",
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "drawboard",
+    "draw-board",
+    "generative-ui",
+    "interactive-board",
+    "architecture-diagram",
+    "flowchart",
+    "dashboard",
+    "data-visualization",
+    "ai-agent",
+    "in-chat-ui",
+    "canvas",
+    "markdown"
+  ],
+  "homepage": "https://github.com/chengyuchen1037/DrawBoard#readme",
+  "bugs": {
+    "url": "https://github.com/chengyuchen1037/DrawBoard/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chengyuchen1037/DrawBoard.git"
+  },
+  "type": "module",
+  "license": "MIT",
+  "icon": "./icon.svg",
+  "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./dist/client.js",
+    "./package.json": "./package.json",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "dist/client.js",
+    "src/host",
+    "src/shared",
+    "skill",
+    "locale/*.json",
+    "docs",
+    "icon.svg",
+    "cordis.patch.yml",
+    "screenshots.json",
+    "README.md",
+    "README.en.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22.0.0",
+    "dsh": ">=0.2.1-rc.1 <0.3.0"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true,
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-conversation",
+        "@deepseek-ai/dsh-client-ui-chat",
+        "@deepseek-ai/dsh-client-ui-tool"
+      ]
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:watch": "node scripts/build.mjs --watch",
+    "check:dist": "node scripts/build.mjs --check",
+    "assets": "node scripts/render-docs-assets.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "privacy": "node scripts/privacy-scan.mjs --all",
+    "check": "npm run build && npm test && npm run format:check && npm run privacy",
+    "prepublishOnly": "npm run check"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.13",
+    "esbuild": "^0.28.2",
+    "jsdom": "^26.1.0",
+    "prettier": "^3.10.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "vitest": "^5.1.2"
+  }
+}

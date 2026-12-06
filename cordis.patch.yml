@@ -1,0 +1,16 @@
+- insert:
+    - id: drawboard
+      name: 'dsh-drawboard'
+      # Every key is optional. Defaults shown; see README "Configuration".
+      config:
+        # Register the model-facing `drawboard` skill (full spec + recipes, loaded on demand).
+        skill: true
+        # `html` blocks are off by default; see SECURITY.md for why.
+        allowHtml: false
+        # Offer `draw_board` and the `drawboard` skill to subagents too. `false` hides both from them
+        # (the main agent is unchanged): cost and noise control, not a security boundary.
+        subagents: true
+        # Reject board specs larger than this many UTF-8 bytes of JSON.
+        maxSpecBytes: 262144
+        # Reject boards with more than this many blocks in total.
+        maxBlocks: 600

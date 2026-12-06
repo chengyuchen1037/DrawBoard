@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 436" width="960" height="436" role="img" aria-label="DrawBoard Execution Workflow &amp; Dual-Runtime Architecture">
+  <defs>
+    <marker id="arrMuted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#8C7B6B"/>
+    </marker>
+    <marker id="arrAccent" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#D97757"/>
+    </marker>
+  </defs>
+
+  <rect x="0.75" y="0.75" width="958.5" height="434.5" rx="16" fill="#FAF9F6" stroke="#E8E4DC" stroke-width="1.5"/>
+
+  <text x="28" y="34" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="16" font-weight="700" fill="#1F1E1D">DrawBoard Execution Workflow &amp; Dual-Runtime Architecture</text>
+  <text x="28" y="55" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#6B6660">The standard session log is the single source of truth; Node Host and Web Client share one zero-dependency core</text>
+
+  
+  <rect x="28" y="86" width="208" height="132" rx="12" fill="#FFFFFF" stroke="#E2DDD3" stroke-width="1.4"/>
+  <rect x="42" y="98" width="68" height="18" rx="5" fill="#EFECE6"/>
+  <text x="76" y="110.5" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#57524C">STEP 1</text>
+  <text x="42" y="136" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#1F1E1D">Agent Tool Call</text>
+  <text x="42" y="159" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#6B6660">· Loads /drawboard skill on demand</text>
+  <text x="42" y="179" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#6B6660">· Emits declarative JSON board spec</text>
+  <text x="42" y="199" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#6B6660">· Invokes native draw_board tool</text>
+  <line x1="236" y1="152" x2="258" y2="152" stroke="#8C7B6B" stroke-width="1.8" marker-end="url(#arrMuted)"/>
+
+  <rect x="262" y="86" width="208" height="132" rx="12" fill="#FFFFFF" stroke="#E5C8B8" stroke-width="1.4"/>
+  <rect x="276" y="98" width="68" height="18" rx="5" fill="#FDF3EC"/>
+  <text x="310" y="110.5" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#B85C3E">STEP 2</text>
+  <text x="276" y="136" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#1F1E1D">Host Validation</text>
+  <text x="276" y="159" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#6B6660">· normalizeBoard checks size &amp; schema</text>
+  <text x="276" y="179" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#6B6660">· Forgiving defaults &amp; actionable hints</text>
+  <text x="276" y="199" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#6B6660">· Returns compact summary to model</text>
+  <line x1="470" y1="152" x2="492" y2="152" stroke="#8C7B6B" stroke-width="1.8" marker-end="url(#arrMuted)"/>
+
+  <rect x="496" y="86" width="208" height="132" rx="12" fill="#FFFFFF" stroke="#E2DDD3" stroke-width="1.4"/>
+  <rect x="510" y="98" width="68" height="18" rx="5" fill="#EFECE6"/>
+  <text x="544" y="110.5" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#57524C">STEP 3</text>
+  <text x="510" y="136" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#1F1E1D">Session Log Truth</text>
+  <text x="510" y="159" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#6B6660">· Tool arguments store the full board</text>
+  <text x="510" y="179" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#6B6660">· Zero custom session event types</text>
+  <text x="510" y="199" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#6B6660">· Survives reload, resume &amp; fork</text>
+  <line x1="704" y1="152" x2="726" y2="152" stroke="#8C7B6B" stroke-width="1.8" marker-end="url(#arrMuted)"/>
+
+  <rect x="730" y="86" width="208" height="132" rx="12" fill="#FFFFFF" stroke="#BEDCD5" stroke-width="1.4"/>
+  <rect x="744" y="98" width="68" height="18" rx="5" fill="#EEF7F5"/>
+  <text x="778" y="110.5" text-anchor="middle" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.2" font-weight="700" fill="#2E6F65">STEP 4</text>
+  <text x="744" y="136" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#1F1E1D">Dual-Surface Render</text>
+  <text x="744" y="159" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#6B6660">· Running turn: live tool-row view</text>
+  <text x="744" y="179" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#6B6660">· Completed turn: pinned under reply</text>
+  <text x="744" y="199" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" fill="#6B6660">· Host theme sync &amp; keyboard a11y</text>
+  
+
+  <!-- Return Feedback Loop Bar -->
+  <path d="M 828 218 L 828 248 Q 828 256 820 256 L 140 256 Q 132 256 132 248 L 132 223" fill="none" stroke="#D97757" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#arrAccent)"/>
+  <rect x="196" y="242" width="568" height="26" rx="13" fill="#FDF6F2" stroke="#F0D5C8"/>
+  <text x="480" y="258.5" text-anchor="middle" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.2" font-weight="600" fill="#B85C3E">Two-Way Loop: clicking actions or adjusting controls sends the next user message or fills a composer draft</text>
+
+  <text x="28" y="294" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="13" font-weight="700" fill="#1F1E1D">Three-Layer Module Boundaries &amp; Security Contracts</text>
+  
+  <rect x="28" y="308" width="290" height="104" rx="12" fill="#FFFFFF" stroke="#E8E4DC" stroke-width="1.2"/>
+  <rect x="42" y="320" width="106" height="19" rx="5" fill="#F5F2EC" stroke="#E5E0D6"/>
+  <text x="50" y="333" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.5" font-weight="600" fill="#B85C3E">src/shared/</text>
+  <text x="42" y="357" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#1F1E1D">Isomorphic Zero-Dep Core</text>
+  <text x="42" y="378" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.3" fill="#6B6660">Pure ESM shared by Node &amp; Browser: normalization, Pratt</text>
+  <text x="42" y="396" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.3" fill="#6B6660">formulas, safe Markdown AST, and layered graph layout.</text>
+
+  <rect x="335" y="308" width="290" height="104" rx="12" fill="#FFFFFF" stroke="#E8E4DC" stroke-width="1.2"/>
+  <rect x="349" y="320" width="140.39999999999998" height="19" rx="5" fill="#F5F2EC" stroke="#E5E0D6"/>
+  <text x="357" y="333" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.5" font-weight="600" fill="#B85C3E">src/host/ + skill/</text>
+  <text x="349" y="357" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#1F1E1D">Decoupled Host &amp; Subagent Gate</text>
+  <text x="349" y="378" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.3" fill="#6B6660">Zero @deepseek-ai/* imports; registers draw_board, skill,</text>
+  <text x="349" y="396" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.3" fill="#6B6660">subagents filter, and fail-closed allowHtml config route.</text>
+
+  <rect x="642" y="308" width="290" height="104" rx="12" fill="#FFFFFF" stroke="#E8E4DC" stroke-width="1.2"/>
+  <rect x="656" y="320" width="215.2" height="19" rx="5" fill="#F5F2EC" stroke="#E5E0D6"/>
+  <text x="664" y="333" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.5" font-weight="600" fill="#B85C3E">src/client/ -&gt; dist/client.js</text>
+  <text x="656" y="357" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12" font-weight="700" fill="#1F1E1D">Themed UI &amp; Confirm Guards</text>
+  <text x="656" y="378" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.3" fill="#6B6660">Scoped dbd- styles mapped to --dsw-alias-* tokens; send</text>
+  <text x="656" y="396" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.3" fill="#6B6660">actions preview full text before confirm; opt-in CSP html.</text>
+</svg>

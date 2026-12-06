@@ -1,0 +1,60 @@
+{
+  "title": "Rollout strategy",
+  "subtitle": "v2 · production",
+  "icon": "check",
+  "blocks": [
+    { "type": "text", "text": "Pick how to ship **v2**. Your choice is sent back to me." },
+    {
+      "type": "choice",
+      "id": "strategy",
+      "label": "Strategy",
+      "variant": "cards",
+      "options": [
+        {
+          "value": "blue-green",
+          "label": "Blue / green",
+          "hint": "Instant rollback, 2× capacity",
+          "icon": "server"
+        },
+        {
+          "value": "canary",
+          "label": "Canary",
+          "hint": "Gradual, needs good metrics",
+          "icon": "chart"
+        }
+      ]
+    },
+    { "type": "toggle", "id": "notify", "label": "Notify #ops", "value": true },
+    {
+      "type": "slider",
+      "id": "percent",
+      "label": "Initial traffic",
+      "min": 1,
+      "max": 50,
+      "value": 5,
+      "unit": "%",
+      "when": "{{ strategy == 'canary' }}"
+    },
+    {
+      "type": "input",
+      "id": "note",
+      "label": "Optional note",
+      "placeholder": "Anything the agent should consider?",
+      "multiline": true,
+      "rows": 3
+    },
+    {
+      "type": "actions",
+      "align": "end",
+      "items": [
+        {
+          "label": "Go with this",
+          "primary": true,
+          "confirm": "Send the selected rollout strategy to the agent?",
+          "send": "Use a {{ strategy }} rollout at {{ percent }}% initial traffic{{ notify ? ' and notify #ops' : '' }}. Note: {{ note }}"
+        },
+        { "label": "Discuss first", "draft": "Before choosing, I would like to know " }
+      ]
+    }
+  ]
+}

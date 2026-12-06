@@ -1,0 +1,69 @@
+{
+  "id": "ops-dashboard",
+  "title": "Operations",
+  "subtitle": "prod-eu-1",
+  "icon": "📊",
+  "accent": "green",
+  "animate": false,
+  "tabs": [
+    {
+      "label": "Overview",
+      "icon": "chart",
+      "blocks": [
+        {
+          "type": "stats",
+          "items": [
+            {
+              "label": "Uptime",
+              "value": "99.98%",
+              "tone": "green",
+              "spark": [99.9, 99.95, 99.97, 99.98]
+            },
+            { "label": "Incidents", "value": 2, "delta": "-1" },
+            { "label": "Deploys", "value": 14, "delta": "+3" }
+          ]
+        },
+        { "type": "callout", "tone": "success", "text": "All systems operational." },
+        {
+          "type": "table",
+          "columns": ["Service", "State", { "label": "Latency", "align": "end", "mono": true }],
+          "rows": [
+            ["api", "ok", "42 ms"],
+            ["search", "degraded", "310 ms"],
+            ["billing", "ok", "88 ms"]
+          ],
+          "striped": true,
+          "sortable": true
+        }
+      ]
+    },
+    {
+      "label": "Capacity",
+      "icon": "cpu",
+      "blocks": [
+        { "type": "progress", "label": "CPU", "value": 64, "tone": "amber" },
+        { "type": "progress", "label": "Memory", "value": 41 },
+        { "type": "progress", "label": "Disk", "value": 88, "tone": "red", "hint": "expand soon" }
+      ]
+    },
+    {
+      "label": "Runbook",
+      "icon": "terminal",
+      "blocks": [
+        { "type": "heading", "text": "Restart a service", "level": 3 },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": ["Drain traffic", "Restart the unit", "Check health"]
+        },
+        {
+          "type": "code",
+          "lang": "bash",
+          "title": "restart.sh",
+          "code": "systemctl restart api\nsystemctl status api"
+        }
+      ]
+    }
+  ],
+  "footer": "Data refreshed 2 minutes ago."
+}

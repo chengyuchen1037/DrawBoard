@@ -1,0 +1,59 @@
+{
+  "id": "pipeline-view",
+  "title": "Build pipeline",
+  "subtitle": "single view",
+  "height": 360,
+  "state": { "stage": "test" },
+  "blocks": [
+    {
+      "type": "row",
+      "gap": "lg",
+      "children": [
+        {
+          "type": "card",
+          "id": "src",
+          "title": "Source",
+          "icon": "folder",
+          "badge": "git",
+          "tone": "teal"
+        },
+        {
+          "type": "card",
+          "id": "build",
+          "title": "Build",
+          "icon": "gear",
+          "tone": "blue",
+          "status": "ok"
+        },
+        {
+          "type": "card",
+          "id": "test",
+          "title": "Test",
+          "icon": "check",
+          "tone": "amber",
+          "status": "running"
+        },
+        {
+          "type": "card",
+          "id": "ship",
+          "title": "Ship",
+          "icon": "cloud",
+          "tone": "green",
+          "status": "idle"
+        }
+      ]
+    },
+    {
+      "type": "choice",
+      "id": "stage",
+      "label": "Focus stage",
+      "options": ["build", "test", "ship"]
+    },
+    { "type": "text", "text": "Focused on **{{ stage }}**." }
+  ],
+  "links": [
+    { "from": "src", "to": "build", "animated": true },
+    { "from": "build", "to": "test", "animated": true, "label": "artifact" },
+    { "from": "test", "to": "ship", "style": "dashed" }
+  ]
+}

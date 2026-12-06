@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 452" width="960" height="452" role="img" aria-label="DrawBoard Block Taxonomy, Reactive Expressions &amp; Security Model">
+  <rect x="0.75" y="0.75" width="958.5" height="450.5" rx="16" fill="#FAF9F6" stroke="#E8E4DC" stroke-width="1.5"/>
+
+  <text x="28" y="34" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="16" font-weight="700" fill="#1F1E1D">Block Taxonomy, Reactive Expressions &amp; Security Model</text>
+  <text x="28" y="55" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="11.5" fill="#6B6660">25 declarative block types across 7 families, paired with a pure expression engine and 8-layer defense in depth</text>
+
+  <!-- Left Panel: Block Taxonomy -->
+  <rect x="28" y="72" width="556" height="360" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="42" y="94" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#1F1E1D">Declarative Block Catalog (7 Families · 25 Types)</text>
+  
+  <rect x="40" y="104" width="532" height="40" rx="8" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="52" y="120.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.4" font-weight="700" fill="#1F1E1D">Layout</text>
+  <text x="560" y="120.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.1" font-weight="600" fill="#B85C3E">columns · row · stack · grid</text>
+  <text x="52" y="136.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">Independent column stacks, responsive grids &amp; container queries</text>
+
+  <rect x="40" y="150" width="532" height="40" rx="8" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="52" y="166.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.4" font-weight="700" fill="#1F1E1D">Structure</text>
+  <text x="560" y="166.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.1" font-weight="600" fill="#B85C3E">card · steps · divider</text>
+  <text x="52" y="182.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">Nested selectable cards, bottom/side/inline details &amp; steppers</text>
+
+  <rect x="40" y="196" width="532" height="40" rx="8" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="52" y="212.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.4" font-weight="700" fill="#1F1E1D">Content</text>
+  <text x="560" y="212.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.1" font-weight="600" fill="#B85C3E">text · heading · kv · list · table · code · chips · callout</text>
+  <text x="52" y="228.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">Sortable tables, key-value grids, safe Markdown &amp; callouts</text>
+
+  <rect x="40" y="242" width="532" height="40" rx="8" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="52" y="258.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.4" font-weight="700" fill="#1F1E1D">Metrics &amp; Charts</text>
+  <text x="560" y="258.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.1" font-weight="600" fill="#B85C3E">stats · progress · chart</text>
+  <text x="52" y="274.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">KPI sparklines, progress rings &amp; 6 themed chart kinds</text>
+
+  <rect x="40" y="288" width="532" height="40" rx="8" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="52" y="304.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.4" font-weight="700" fill="#1F1E1D">Auto Diagrams</text>
+  <text x="560" y="304.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.1" font-weight="600" fill="#B85C3E">diagram · links</text>
+  <text x="52" y="320.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">Coordinate-free layout: 4 directions, 6 shapes, cycles &amp; live edges</text>
+
+  <rect x="40" y="334" width="532" height="40" rx="8" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="52" y="350.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.4" font-weight="700" fill="#1F1E1D">Live Controls</text>
+  <text x="560" y="350.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.1" font-weight="600" fill="#B85C3E">slider · toggle · choice · input · player</text>
+  <text x="52" y="366.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">Drives reactive {{ expr }} updates and step-by-step playback</text>
+
+  <rect x="40" y="380" width="532" height="40" rx="8" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="52" y="396.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10.4" font-weight="700" fill="#1F1E1D">Actions &amp; Custom</text>
+  <text x="560" y="396.5" text-anchor="end" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.1" font-weight="600" fill="#B85C3E">actions · html</text>
+  <text x="52" y="412.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.6" fill="#6B6660">Replies or drafts back to agent, plus sandboxed Canvas widgets</text>
+
+  <!-- Right Top Panel: Expression Engine -->
+  <rect x="598" y="72" width="334" height="152" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="612" y="94" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.5" font-weight="700" fill="#1F1E1D">{{ expr }} Reactive Formula Engine</text>
+  <text x="612" y="111" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.8" fill="#6B6660">Hand-written Pratt parser · No eval or property access</text>
+  <rect x="612" y="121" width="306" height="46" rx="8" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="622" y="139" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.6" font-weight="600" fill="#B85C3E">{{ fixed(rps / replicas, 1) }} rps/pod</text>
+  <text x="622" y="157" font-family="'JetBrains Mono', 'SFMono-Regular', Consolas, 'Liberation Mono', monospace" font-size="9.6" font-weight="600" fill="#2E6F65">{{ env == 'prod' ? replicas * 42 : 0 }} $/mo</text>
+  <text x="612" y="186" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.4" fill="#6B6660">Supports arithmetic, ternaries &amp; 28 whitelisted helpers;</text>
+  <text x="612" y="203" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.4" fill="#6B6660">standalone expressions preserve native scalar types.</text>
+
+  <!-- Right Bottom Panel: Security Model -->
+  <rect x="598" y="234" width="334" height="198" rx="12" fill="#FFFFFF" stroke="#E8E4DC"/>
+  <text x="612" y="255" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="12.2" font-weight="700" fill="#1F1E1D">Untrusted Model Output Protection</text>
+  
+  <rect x="610" y="264" width="310" height="35" rx="7" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="620" y="278.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#1F1E1D">Bounded Quotas &amp; Clips</text>
+  <text x="620" y="292.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.2" fill="#6B6660">256 KB / 600 blocks cap; linear heading &amp; per-step expr clips</text>
+
+  <rect x="610" y="304" width="310" height="35" rx="7" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="620" y="318.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#1F1E1D">Pure React Rendering</text>
+  <text x="620" y="332.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.2" fill="#6B6660">Zero dangerouslySetInnerHTML; raw HTML in text stays literal</text>
+
+  <rect x="610" y="344" width="310" height="35" rx="7" fill="#FDF6F2" stroke="#F0D5C8"/>
+  <text x="620" y="358.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#B85C3E">Fail-Closed Opt-In HTML</text>
+  <text x="620" y="372.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.2" fill="#6B6660">allowHtml defaults to false; opt-in uses opaque CSP sandbox</text>
+
+  <rect x="610" y="384" width="310" height="35" rx="7" fill="#FAF9F6" stroke="#ECE8DF"/>
+  <text x="620" y="398.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="10" font-weight="700" fill="#1F1E1D">Mandatory Send Preview</text>
+  <text x="620" y="412.5" font-family="'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="9.2" fill="#6B6660">Declarative &amp; widget sends show exact full text before confirm</text>
+</svg>

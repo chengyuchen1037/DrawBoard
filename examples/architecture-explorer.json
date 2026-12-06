@@ -1,0 +1,151 @@
+{
+  "id": "architecture-explorer",
+  "title": "voice-service",
+  "subtitle": "v0.8 · 4 modules",
+  "icon": "server",
+  "accent": "brand",
+  "detail": "bottom",
+  "footer": "Click a module to see its detail below.",
+  "tabs": [
+    {
+      "id": "arch",
+      "label": "Architecture",
+      "icon": "box",
+      "blocks": [
+        {
+          "type": "columns",
+          "weights": [1, 1.4, 1],
+          "columns": [
+            [
+              {
+                "type": "card",
+                "id": "client",
+                "title": "client",
+                "subtitle": "CLI + MCP bridge",
+                "badge": "stdio",
+                "tone": "teal",
+                "detail": {
+                  "title": "src/voice/client.py",
+                  "meta": "210 lines",
+                  "text": "Thin **JSON-RPC** client. Streams audio chunks back to the caller and retries on `503`."
+                }
+              },
+              {
+                "type": "card",
+                "id": "cache",
+                "title": "cache.py",
+                "mono": true,
+                "badge": "LRU",
+                "text": "Reuses rendered audio for identical text.",
+                "detail": "Keyed by `(text, voice, speed)`. Evicts the least recently used entry beyond 512 MB."
+              }
+            ],
+            [
+              {
+                "type": "card",
+                "id": "server",
+                "title": "server.py",
+                "subtitle": "protocol & async JobStore",
+                "text": "Slim schema (5.4k chars) · 150 s blocking cap",
+                "icon": "api",
+                "badge": "~2.0 GB GPU",
+                "tone": "blue",
+                "status": "ok",
+                "selected": true,
+                "detail": {
+                  "title": "src/voice/server.py",
+                  "meta": "530 lines",
+                  "text": "Owns the **protocol** and the async `JobStore`.\n\n- validates requests\n- queues long jobs\n- streams progress events",
+                  "blocks": [
+                    {
+                      "type": "table",
+                      "columns": ["Method", { "label": "Latency", "align": "end", "mono": true }],
+                      "rows": [
+                        ["synthesize", "1.2 s"],
+                        ["synthesize_batch", "background"],
+                        ["get_result", "5 ms"]
+                      ]
+                    }
+                  ]
+                },
+                "children": [
+                  {
+                    "type": "card",
+                    "id": "jobstore",
+                    "title": "JobStore",
+                    "compact": true,
+                    "badge": "async",
+                    "tone": "amber",
+                    "detail": "In-memory job table with a 15 minute TTL."
+                  },
+                  {
+                    "type": "card",
+                    "id": "schema",
+                    "title": "schema.py",
+                    "mono": true,
+                    "compact": true,
+                    "badge": "5.4k",
+                    "detail": "Hand-trimmed JSON schema for the tool arguments."
+                  }
+                ]
+              }
+            ],
+            [
+              {
+                "type": "card",
+                "id": "pipeline",
+                "title": "pipeline.py",
+                "mono": true,
+                "subtitle": "text → audio",
+                "badge": "GPU",
+                "tone": "purple",
+                "status": "running",
+                "detail": {
+                  "title": "src/voice/pipeline.py",
+                  "meta": "812 lines",
+                  "text": "Cleans text, applies the pronunciation lexicon, runs the model and verifies the result with ASR."
+                }
+              },
+              {
+                "type": "card",
+                "id": "asr",
+                "title": "asr_check",
+                "badge": "CPU",
+                "tone": "green",
+                "status": "idle",
+                "text": "Speech-to-text round trip used to score every clip."
+              }
+            ]
+          ]
+        }
+      ],
+      "links": [
+        { "from": "client", "to": "server", "animated": true },
+        { "from": "server", "to": "pipeline", "style": "dashed" },
+        { "from": "pipeline", "to": "asr", "style": "dotted", "arrow": "both" }
+      ],
+      "selected": "server"
+    },
+    {
+      "id": "files",
+      "label": "Files",
+      "icon": "folder",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": ["Module", { "label": "Lines", "align": "end", "mono": true }, "Owner"],
+          "rows": [
+            ["server.py", "530", "platform"],
+            {
+              "cells": ["pipeline.py", "812", "audio"],
+              "tone": "amber",
+              "detail": "Largest file; split planned."
+            },
+            ["client.py", "210", "platform"]
+          ],
+          "sortable": true
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "tabs": [
+    { "label": "One", "blocks": [{ "type": "card", "id": "api", "title": "API" }] },
+    { "label": "Two", "blocks": [{ "type": "card", "id": "api", "title": "Another API" }] }
+  ]
+}

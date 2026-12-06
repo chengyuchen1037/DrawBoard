@@ -1,0 +1,91 @@
+{
+  "title": "Request lifecycle",
+  "subtitle": "step through",
+  "state": { "phase": 0 },
+  "blocks": [
+    {
+      "type": "player",
+      "id": "phase",
+      "min": 0,
+      "max": 3,
+      "step": 1,
+      "interval": 1500,
+      "loop": true,
+      "label": "Step {{ phase + 1 }} of 4"
+    },
+    {
+      "type": "steps",
+      "current": "{{ phase }}",
+      "items": [
+        { "title": "Receive", "text": "The edge accepts the request" },
+        { "title": "Authenticate" },
+        { "title": "Process", "text": "Worker picks the job" },
+        { "title": "Respond" }
+      ]
+    },
+    {
+      "type": "row",
+      "children": [
+        {
+          "type": "card",
+          "id": "edge",
+          "title": "Edge",
+          "tone": "blue",
+          "highlight": "{{ phase == 0 }}",
+          "status": "{{ phase == 0 ? 'running' : 'ok' }}"
+        },
+        {
+          "type": "card",
+          "id": "auth",
+          "title": "Auth",
+          "tone": "teal",
+          "highlight": "{{ phase == 1 }}",
+          "pulse": "{{ phase == 1 }}"
+        },
+        {
+          "type": "card",
+          "id": "worker",
+          "title": "Worker",
+          "tone": "purple",
+          "highlight": "{{ phase == 2 }}",
+          "status": "{{ phase >= 2 ? 'running' : 'idle' }}"
+        },
+        {
+          "type": "card",
+          "id": "reply",
+          "title": "Reply",
+          "tone": "green",
+          "highlight": "{{ phase == 3 }}",
+          "when": "{{ phase >= 1 }}"
+        }
+      ]
+    },
+    {
+      "type": "diagram",
+      "direction": "LR",
+      "nodes": [
+        { "id": "n_edge", "label": "Edge", "shape": "pill", "highlight": "{{ phase == 0 }}" },
+        {
+          "id": "n_auth",
+          "label": "Auth",
+          "highlight": "{{ phase == 1 }}",
+          "status": "{{ phase == 1 ? 'running' : 'idle' }}"
+        },
+        { "id": "n_work", "label": "Worker", "shape": "round", "highlight": "{{ phase == 2 }}" },
+        { "id": "n_db", "label": "DB", "shape": "db", "pulse": "{{ phase == 2 }}" }
+      ],
+      "edges": [
+        { "from": "n_edge", "to": "n_auth", "animated": true },
+        { "from": "n_auth", "to": "n_work" },
+        { "from": "n_work", "to": "n_db", "style": "dashed", "label": "query" }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "title": "Now",
+      "text": "{{ phase == 0 ? 'Request arrives.' : phase == 1 ? 'Token is checked.' : phase == 2 ? 'Job runs.' : 'Response is sent.' }}"
+    },
+    { "type": "player", "id": "tick", "max": 10, "autoplay": false, "value": 5 }
+  ]
+}

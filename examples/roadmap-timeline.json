@@ -1,0 +1,43 @@
+{
+  "title": "DrawBoard roadmap",
+  "subtitle": "example timeline",
+  "icon": "clock",
+  "blocks": [
+    {
+      "type": "steps",
+      "orientation": "vertical",
+      "current": 2,
+      "items": [
+        {
+          "title": "Declarative boards",
+          "status": "done",
+          "text": "Cards, layouts, text, tables, code and links.",
+          "detail": "The foundation: safe JSON, themed rendering and accessible interaction."
+        },
+        {
+          "title": "Data and interaction",
+          "status": "done",
+          "text": "Charts, controls, expressions and actions.",
+          "detail": "Boards can calculate, explore options and message the agent."
+        },
+        {
+          "title": "Animation and custom UI",
+          "status": "active",
+          "text": "Player-driven walkthroughs and sandboxed widgets.",
+          "detail": "Use motion to explain state changes, not for decoration."
+        },
+        {
+          "title": "Export and sharing",
+          "text": "Standalone HTML export and reusable board templates."
+        },
+        { "title": "Collaboration", "text": "Shared live state across sessions and roles." }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "tip",
+      "title": "A roadmap is a conversation",
+      "text": "The items above are illustrative, not commitments. Ask the agent to adapt the plan to your project."
+    }
+  ]
+}

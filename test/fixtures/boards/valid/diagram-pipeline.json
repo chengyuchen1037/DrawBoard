@@ -1,0 +1,79 @@
+{
+  "title": "Ingest pipeline",
+  "detail": "side",
+  "height": 520,
+  "blocks": [
+    {
+      "type": "diagram",
+      "id": "pipeline",
+      "direction": "LR",
+      "curve": "smooth",
+      "nodeGap": 28,
+      "rankGap": 70,
+      "height": 380,
+      "nodes": [
+        {
+          "id": "client",
+          "label": "Client",
+          "sub": "web + mobile",
+          "icon": "user",
+          "shape": "round",
+          "tone": "teal"
+        },
+        {
+          "id": "api",
+          "label": "API",
+          "sub": "FastAPI",
+          "icon": "api",
+          "tone": "blue",
+          "badge": "v2",
+          "status": "ok",
+          "detail": { "title": "API", "meta": "3 pods", "text": "Validates and enqueues." }
+        },
+        {
+          "id": "queue",
+          "label": "Queue",
+          "shape": "pill",
+          "icon": "queue",
+          "tone": "amber",
+          "pulse": true
+        },
+        {
+          "id": "worker",
+          "label": "Worker",
+          "shape": "box",
+          "status": "running",
+          "highlight": true
+        },
+        { "id": "gate", "label": "Valid?", "shape": "diamond" },
+        { "id": "store", "label": "Store", "shape": "db", "tone": "purple" },
+        { "id": "dead", "label": "DLQ", "shape": "circle", "tone": "red" }
+      ],
+      "edges": [
+        { "from": "client", "to": "api", "label": "POST /jobs" },
+        { "from": "api", "to": "queue", "label": "enqueue", "animated": true, "tone": "amber" },
+        { "from": "queue", "to": "worker", "style": "dashed" },
+        { "from": "worker", "to": "gate" },
+        { "from": "gate", "to": "store", "label": "yes" },
+        { "from": "gate", "to": "dead", "label": "no", "style": "dotted", "tone": "red" },
+        { "from": "dead", "to": "queue", "label": "retry", "arrow": "both" },
+        { "from": "worker", "to": "worker", "label": "heartbeat", "arrow": "none" }
+      ]
+    },
+    {
+      "type": "diagram",
+      "direction": "TB",
+      "curve": "orthogonal",
+      "nodes": [
+        { "id": "a", "label": "Draft" },
+        { "id": "b", "label": "Review" },
+        { "id": "c", "label": "Published", "tone": "green" }
+      ],
+      "edges": [
+        { "from": "a", "to": "b" },
+        { "from": "b", "to": "c" },
+        { "from": "b", "to": "a", "label": "changes" }
+      ]
+    }
+  ]
+}

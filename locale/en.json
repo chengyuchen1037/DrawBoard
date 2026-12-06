@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "DrawBoard",
+    "description": "Draw interactive in-chat boards: tabbed architecture maps, auto-layout diagrams, live charts, formula calculators, step animations, and two-way agent actions.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,67 @@
+{
+  "title": "Service health",
+  "subtitle": "last 24 h",
+  "blocks": [
+    {
+      "type": "stats",
+      "items": [
+        {
+          "label": "Requests",
+          "value": "1.2M",
+          "delta": "+8.4%",
+          "spark": [3, 4, 4, 6, 5, 8, 9],
+          "icon": "chart"
+        },
+        {
+          "label": "Error rate",
+          "value": 0.31,
+          "unit": "%",
+          "delta": "-0.05",
+          "tone": "green",
+          "hint": "SLO 0.5%"
+        },
+        { "label": "p99", "value": 420, "unit": "ms", "delta": "+35", "tone": "amber" },
+        { "label": "Cost", "value": "$212", "hint": "per day", "icon": "key" }
+      ]
+    },
+    { "type": "progress", "label": "Disk", "value": 72, "tone": "amber", "hint": "720 of 1000 GB" },
+    {
+      "type": "progress",
+      "label": "Quota",
+      "value": 30,
+      "max": 120,
+      "variant": "ring",
+      "format": "fraction"
+    },
+    {
+      "type": "progress",
+      "label": "Rollout",
+      "value": 7,
+      "max": 10,
+      "variant": "segments",
+      "segments": 10,
+      "format": "value",
+      "animated": true
+    },
+    {
+      "type": "steps",
+      "current": 2,
+      "items": [
+        { "title": "Build", "text": "Compile and test" },
+        { "title": "Package", "badge": "2 min" },
+        { "title": "Deploy", "text": "Canary first", "icon": "cloud" },
+        { "title": "Verify", "status": "error" },
+        { "title": "Announce" }
+      ]
+    },
+    {
+      "type": "steps",
+      "orientation": "vertical",
+      "items": [
+        { "title": "Plan", "status": "done" },
+        { "title": "Do", "status": "active" },
+        { "title": "Check", "status": "todo" }
+      ]
+    }
+  ]
+}

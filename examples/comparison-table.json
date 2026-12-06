@@ -1,0 +1,54 @@
+{
+  "title": "Rendering options",
+  "subtitle": "sortable comparison",
+  "icon": "chart",
+  "blocks": [
+    {
+      "type": "table",
+      "sortable": true,
+      "striped": true,
+      "columns": [
+        "Approach",
+        { "label": "Effort", "align": "end", "mono": true },
+        { "label": "Latency", "align": "end", "mono": true },
+        "Best for"
+      ],
+      "rows": [
+        {
+          "cells": ["Declarative cards", "1×", "instant", "architecture and plans"],
+          "tone": "green",
+          "detail": "Theme-native, accessible, safe by construction."
+        },
+        {
+          "cells": ["Auto-layout diagram", "1×", "instant", "flows and dependencies"],
+          "tone": "green",
+          "detail": "No coordinates; supports cycles and animated edges."
+        },
+        {
+          "cells": ["Sandboxed HTML", "3×", "frame startup", "custom simulations"],
+          "tone": "amber",
+          "detail": "Full control inside a sandboxed iframe; off by default, use sparingly."
+        },
+        {
+          "cells": ["Static image", "2×", "render once", "pixel-perfect illustration"],
+          "detail": "Easy to share but not interactive and not theme-aware."
+        }
+      ]
+    },
+    {
+      "type": "chips",
+      "items": [
+        {
+          "label": "Recommended: declarative",
+          "tone": "green",
+          "detail": "Start with cards, stats, tables and charts."
+        },
+        {
+          "label": "Custom when needed",
+          "tone": "blue",
+          "detail": "Use html only for interactions the built-in blocks cannot express."
+        }
+      ]
+    }
+  ]
+}

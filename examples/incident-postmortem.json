@@ -1,0 +1,90 @@
+{
+  "title": "INC-2026-014 · Elevated latency",
+  "subtitle": "resolved · 42 min",
+  "icon": "alert",
+  "accent": "red",
+  "tabs": [
+    {
+      "label": "Summary",
+      "blocks": [
+        {
+          "type": "stats",
+          "items": [
+            { "label": "Duration", "value": 42, "unit": "min", "tone": "amber" },
+            { "label": "Affected requests", "value": "3.8%", "tone": "red" },
+            { "label": "Data loss", "value": 0, "tone": "green" }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "error",
+          "title": "Impact",
+          "text": "Elevated p99 latency for API requests between 14:03 and 14:45 UTC. No writes were lost."
+        },
+        {
+          "type": "kv",
+          "items": [
+            { "k": "Root cause", "v": "A retry storm after a connection-pool regression" },
+            { "k": "Detection", "v": "SLO alert at 14:07 UTC" },
+            { "k": "Resolution", "v": "Rollback plus pool-size restoration" }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Timeline",
+      "blocks": [
+        {
+          "type": "steps",
+          "orientation": "vertical",
+          "items": [
+            {
+              "title": "14:03 · Regression deployed",
+              "status": "done",
+              "text": "Pool size reduced inadvertently."
+            },
+            {
+              "title": "14:07 · Alert fired",
+              "status": "done",
+              "text": "p99 crossed 2 s for two consecutive windows."
+            },
+            {
+              "title": "14:19 · Mitigation started",
+              "status": "done",
+              "text": "Rollback initiated; retries capped."
+            },
+            {
+              "title": "14:45 · Recovered",
+              "status": "done",
+              "text": "Latency and error rate returned to baseline."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Follow-ups",
+      "blocks": [
+        {
+          "type": "table",
+          "columns": ["Action", "Owner", "Status"],
+          "rows": [
+            { "cells": ["Add pool-size regression test", "platform", "planned"], "tone": "amber" },
+            { "cells": ["Alert on retry rate", "observability", "in progress"], "tone": "blue" },
+            { "cells": ["Document rollback runbook", "on-call", "done"], "tone": "green" }
+          ]
+        },
+        {
+          "type": "actions",
+          "items": [
+            {
+              "label": "Ask for a follow-up plan",
+              "primary": true,
+              "send": "Turn the incident follow-ups into an ordered implementation plan with tests."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

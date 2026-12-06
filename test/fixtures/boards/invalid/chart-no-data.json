@@ -1,0 +1,10 @@
+{
+  "blocks": [
+    {
+      "type": "chart",
+      "kind": "line",
+      "labels": ["a", "b"],
+      "series": [{ "name": "empty", "data": [] }]
+    }
+  ]
+}

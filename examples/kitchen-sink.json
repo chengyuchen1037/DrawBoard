@@ -1,0 +1,176 @@
+{
+  "title": "Block gallery",
+  "subtitle": "one of everything",
+  "icon": "box",
+  "state": { "volume": 40, "enabled": true, "mode": "balanced", "note": "hello" },
+  "tabs": [
+    {
+      "label": "Content",
+      "blocks": [
+        {
+          "type": "heading",
+          "text": "Typography and content",
+          "level": 2,
+          "icon": "file",
+          "badge": "Markdown"
+        },
+        {
+          "type": "text",
+          "text": "Rich text supports **bold**, *italic*, `code`, ~~strikethrough~~ and [safe links](https://github.com)."
+        },
+        {
+          "type": "kv",
+          "cols": 2,
+          "items": [
+            { "k": "Version", "v": "0.1.0", "mono": true },
+            { "k": "Runtime", "v": "Host + Client" }
+          ]
+        },
+        {
+          "type": "list",
+          "ordered": true,
+          "items": [
+            "Write a board",
+            {
+              "text": "Explore it",
+              "detail": "Cards and other selectable items open a detail panel."
+            },
+            "Send an action"
+          ]
+        },
+        {
+          "type": "code",
+          "title": "Minimal board",
+          "lang": "json",
+          "code": "{\n  \"blocks\": [{ \"type\": \"text\", \"text\": \"Hello\" }]\n}"
+        },
+        {
+          "type": "chips",
+          "items": [
+            { "label": "stable", "tone": "green" },
+            { "label": "themed", "tone": "blue" },
+            { "label": "interactive", "tone": "purple" }
+          ]
+        },
+        {
+          "type": "callout",
+          "tone": "tip",
+          "title": "Composable",
+          "text": "Every block can be nested inside cards and layout containers."
+        },
+        { "type": "divider", "label": "End of content" }
+      ]
+    },
+    {
+      "label": "Data",
+      "blocks": [
+        {
+          "type": "stats",
+          "items": [
+            { "label": "Blocks", "value": 26, "delta": "+4", "spark": [2, 4, 5, 8] },
+            { "label": "Dependencies", "value": 0, "tone": "green" }
+          ]
+        },
+        { "type": "progress", "label": "Progress", "value": 68, "variant": "bar", "tone": "blue" },
+        {
+          "type": "chart",
+          "kind": "donut",
+          "title": "Composition",
+          "labels": ["UI", "Logic", "Tests"],
+          "series": [{ "name": "share", "data": [45, 25, 30] }]
+        },
+        {
+          "type": "table",
+          "sortable": true,
+          "columns": ["Kind", { "label": "Count", "align": "end", "mono": true }],
+          "rows": [
+            ["Layout", 4],
+            ["Content", 10],
+            ["Controls", 5]
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Interactive",
+      "blocks": [
+        { "type": "slider", "id": "volume", "label": "Volume", "min": 0, "max": 100, "unit": "%" },
+        { "type": "toggle", "id": "enabled", "label": "Enabled" },
+        {
+          "type": "choice",
+          "id": "mode",
+          "label": "Mode",
+          "options": ["fast", "balanced", "careful"]
+        },
+        { "type": "input", "id": "note", "label": "Note", "value": "hello" },
+        {
+          "type": "text",
+          "text": "Live value: **{{ mode }}** at {{ volume }}% — {{ note }}",
+          "when": "{{ enabled }}"
+        },
+        { "type": "player", "id": "frame", "max": 4, "label": "Frame {{ frame + 1 }} / 5" },
+        {
+          "type": "steps",
+          "current": "{{ frame }}",
+          "items": [
+            { "title": "One" },
+            { "title": "Two" },
+            { "title": "Three" },
+            { "title": "Four" },
+            { "title": "Five" }
+          ]
+        },
+        {
+          "type": "actions",
+          "items": [
+            {
+              "label": "Send settings",
+              "primary": true,
+              "send": "Use {{ mode }} mode at {{ volume }}% with note: {{ note }}"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Graph",
+      "blocks": [
+        {
+          "type": "diagram",
+          "direction": "TB",
+          "nodes": [
+            {
+              "id": "input",
+              "label": "JSON",
+              "shape": "pill",
+              "detail": "The model authors data."
+            },
+            {
+              "id": "validate",
+              "label": "Validate",
+              "shape": "diamond",
+              "detail": "The shared validator checks the board."
+            },
+            {
+              "id": "render",
+              "label": "Render",
+              "shape": "round",
+              "tone": "green",
+              "detail": "The client renders themed React components."
+            }
+          ],
+          "edges": [
+            { "from": "input", "to": "validate", "animated": true },
+            { "from": "validate", "to": "render", "animated": true }
+          ]
+        },
+        {
+          "type": "html",
+          "title": "Sandboxed custom UI",
+          "height": 120,
+          "html": "<p style='margin:0'>A sandboxed frame with <button id='b'>a button</button>.</p><script>document.getElementById('b').onclick=()=>drawboard.draft('Tell me more about sandboxed widgets: ')</script>"
+        }
+      ]
+    }
+  ]
+}

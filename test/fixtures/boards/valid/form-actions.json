@@ -1,0 +1,94 @@
+{
+  "id": "deploy-form",
+  "title": "Deploy a release",
+  "icon": "cloud",
+  "state": { "env": "stage", "replicas": 3, "tags": ["canary"], "notes": "" },
+  "tabs": [
+    {
+      "label": "Configure",
+      "blocks": [
+        {
+          "type": "choice",
+          "id": "env",
+          "label": "Target",
+          "variant": "cards",
+          "options": [
+            { "value": "dev", "label": "Development", "hint": "no approval", "icon": "terminal" },
+            { "value": "stage", "label": "Staging", "tone": "amber" },
+            { "value": "prod", "label": "Production", "tone": "red", "hint": "needs approval" }
+          ]
+        },
+        {
+          "type": "choice",
+          "id": "tags",
+          "label": "Flags",
+          "multiple": true,
+          "max": 2,
+          "options": ["canary", "dark-launch", "verbose"]
+        },
+        {
+          "type": "choice",
+          "id": "strategy",
+          "label": "Strategy",
+          "variant": "radio",
+          "options": ["rolling", "blue/green"],
+          "value": "blue/green"
+        },
+        { "type": "slider", "id": "replicas", "label": "Replicas", "min": 1, "max": 12 },
+        { "type": "toggle", "id": "dry", "label": "Dry run", "value": true },
+        {
+          "type": "input",
+          "id": "notes",
+          "label": "Release notes",
+          "multiline": true,
+          "rows": 4,
+          "maxLength": 500,
+          "placeholder": "What changed?"
+        },
+        {
+          "type": "input",
+          "id": "ticket",
+          "label": "Ticket",
+          "placeholder": "ABC-123",
+          "value": "ABC-1"
+        },
+        {
+          "type": "actions",
+          "align": "between",
+          "items": [
+            {
+              "label": "Deploy",
+              "primary": true,
+              "icon": "bolt",
+              "confirm": "Deploy {{ replicas }} replicas to {{ env }}?",
+              "disabled": "{{ env == 'prod' && dry }}",
+              "send": "Deploy {{ strategy }} to {{ env }} with {{ replicas }} replicas{{ dry ? ' (dry run)' : '' }}. Notes: {{ notes }}",
+              "hint": "Sends this as your next message"
+            },
+            { "label": "Edit first", "draft": "Deploy {{ env }} but ", "tone": "neutral" },
+            {
+              "label": "Reset",
+              "set": { "env": "dev", "replicas": 1, "dry": true },
+              "tone": "danger"
+            },
+            { "label": "Show summary", "select": "summary", "tone": "success" }
+          ]
+        }
+      ]
+    },
+    {
+      "label": "Summary",
+      "blocks": [
+        {
+          "type": "card",
+          "id": "summary",
+          "title": "{{ upper(env) }}",
+          "subtitle": "{{ replicas }} replicas · {{ strategy }}",
+          "badge": "{{ dry ? 'dry run' : 'live' }}",
+          "tone": "blue",
+          "detail": { "title": "Plan", "text": "Tags: {{ join(tags) }}" }
+        }
+      ]
+    }
+  ]
+}

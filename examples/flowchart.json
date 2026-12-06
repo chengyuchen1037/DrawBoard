@@ -1,0 +1,55 @@
+{
+  "title": "Request flow",
+  "subtitle": "auto layout · click a node",
+  "icon": "arrow",
+  "blocks": [
+    {
+      "type": "diagram",
+      "direction": "LR",
+      "nodes": [
+        { "id": "in", "label": "Request", "shape": "pill", "icon": "arrow" },
+        {
+          "id": "auth",
+          "label": "Valid token?",
+          "shape": "diamond",
+          "tone": "amber",
+          "detail": "JWT signature, expiry and audience are checked."
+        },
+        {
+          "id": "svc",
+          "label": "Service",
+          "sub": "FastAPI",
+          "icon": "api",
+          "tone": "blue",
+          "detail": "Validates the payload and runs the operation."
+        },
+        {
+          "id": "deny",
+          "label": "401",
+          "tone": "red",
+          "shape": "round",
+          "detail": "The request is rejected before it reaches business logic."
+        },
+        {
+          "id": "db",
+          "label": "Postgres",
+          "shape": "db",
+          "icon": "db",
+          "tone": "green",
+          "detail": "Commits the transaction and returns the result."
+        }
+      ],
+      "edges": [
+        { "from": "in", "to": "auth" },
+        { "from": "auth", "to": "svc", "label": "yes", "animated": true },
+        { "from": "auth", "to": "deny", "label": "no", "style": "dashed", "tone": "red" },
+        { "from": "svc", "to": "db", "animated": true }
+      ]
+    },
+    {
+      "type": "callout",
+      "tone": "info",
+      "text": "The layout is computed from nodes and edges; no coordinates are authored."
+    }
+  ]
+}

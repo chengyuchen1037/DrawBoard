@@ -1,0 +1,75 @@
+{
+  "title": "Request flow",
+  "accent": "blue",
+  "tabs": [
+    {
+      "id": "flow",
+      "label": "Flow",
+      "blocks": [
+        {
+          "type": "row",
+          "gap": "lg",
+          "align": "center",
+          "children": [
+            {
+              "type": "card",
+              "id": "browser",
+              "title": "Browser",
+              "icon": "globe",
+              "tone": "teal"
+            },
+            {
+              "type": "card",
+              "id": "gateway",
+              "title": "Gateway",
+              "icon": "shield",
+              "tone": "blue",
+              "badge": "TLS"
+            },
+            {
+              "type": "stack",
+              "children": [
+                { "type": "card", "id": "svc_a", "title": "Service A", "compact": true },
+                { "type": "card", "id": "svc_b", "title": "Service B", "compact": true }
+              ]
+            },
+            {
+              "type": "chips",
+              "items": [
+                { "label": "postgres", "id": "pg", "tone": "purple" },
+                { "label": "redis", "id": "rd", "tone": "red" }
+              ]
+            }
+          ]
+        }
+      ],
+      "links": [
+        { "from": "browser", "to": "gateway", "label": "HTTPS", "animated": true },
+        { "from": "gateway", "to": "svc_a", "curve": "straight" },
+        { "from": "gateway", "to": "svc_b", "style": "dashed", "tone": "amber" },
+        { "from": "svc_a", "to": "pg", "arrow": "both" },
+        { "from": "svc_b", "to": "rd", "style": "dotted", "arrow": "none" }
+      ]
+    },
+    {
+      "id": "deps",
+      "label": "Dependencies",
+      "blocks": [
+        {
+          "type": "columns",
+          "columns": [
+            [{ "type": "card", "id": "app", "title": "app" }],
+            [
+              { "type": "card", "id": "lib", "title": "lib" },
+              { "type": "card", "id": "util", "title": "util" }
+            ]
+          ]
+        }
+      ],
+      "links": [
+        { "from": "app", "to": "lib" },
+        { "from": "lib", "to": "util", "label": "uses" }
+      ]
+    }
+  ]
+}
